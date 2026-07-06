@@ -1,0 +1,221 @@
+/*
+ * Template 2 — minimal / editorial.
+ * Warm paper, near-black ink, one accent (burnt sienna). The dark palette is its
+ * own design (warm ink-black with a lifted ember accent), not an inversion.
+ * Contrast vs background — light: ink 15.1, muted 5.5, accent 4.8 · dark: ink 14.9, muted 6.6, accent 7.4.
+ * Loaded only by the Editorial chunk; overrides the global tokens in src/index.css.
+ */
+/*
+ * Self-hosted Latin subsets (SIL OFL 1.1, see public/fonts/README.md).
+ * Fraunces carries opsz 9–144, wght 100–900 and SOFT 0–100 in one file per style.
+ */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/editorial/fraunces-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Fraunces';
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/editorial/fraunces-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('/fonts/editorial/schibsted-grotesk-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/editorial/ibm-plex-mono-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/editorial/ibm-plex-mono-500.woff2') format('woff2');
+}
+
+:root {
+  --background: 40 38% 92%;
+  --foreground: 34 14% 10%;
+  --card: 40 46% 95%;
+  --card-foreground: 34 14% 10%;
+  --popover: 40 46% 95%;
+  --popover-foreground: 34 14% 10%;
+  --primary: 18 74% 40%;
+  --primary-foreground: 40 46% 96%;
+  --secondary: 39 30% 87%;
+  --secondary-foreground: 34 14% 10%;
+  --muted: 39 30% 87%;
+  --muted-foreground: 38 10% 36%;
+  --accent: 39 30% 87%;
+  --accent-foreground: 34 14% 10%;
+  --destructive: 4 62% 42%;
+  --destructive-foreground: 40 46% 96%;
+  --border: 39 25% 80%;
+  --input: 39 25% 80%;
+  --ring: 18 74% 40%;
+  --radius: 2px;
+
+  --t2-highlight: 18 74% 40% / 0.12;
+  --t2-shadow: 34 30% 20% / 0.08;
+}
+
+.dark {
+  --background: 36 14% 7%;
+  --foreground: 39 34% 89%;
+  --card: 40 12% 9%;
+  --card-foreground: 39 34% 89%;
+  --popover: 40 12% 10%;
+  --popover-foreground: 39 34% 89%;
+  --primary: 21 80% 63%;
+  --primary-foreground: 36 14% 7%;
+  --secondary: 36 12% 13%;
+  --secondary-foreground: 39 34% 89%;
+  --muted: 36 12% 13%;
+  --muted-foreground: 38 10% 58%;
+  --accent: 36 12% 13%;
+  --accent-foreground: 39 34% 89%;
+  --destructive: 4 70% 60%;
+  --destructive-foreground: 36 14% 7%;
+  --border: 36 12% 16%;
+  --input: 36 12% 16%;
+  --ring: 21 80% 63%;
+
+  --t2-highlight: 21 80% 63% / 0.1;
+  --t2-shadow: 0 0% 0% / 0.4;
+}
+
+html.t2 {
+  background: hsl(var(--background));
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.t2 { scroll-behavior: auto; }
+}
+
+html.t2 body {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  text-rendering: optimizeLegibility;
+  transition: background-color 400ms ease, color 400ms ease;
+}
+
+html.t2 ::selection {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+/* Focus states are a first-class part of the design, not an afterthought. */
+html.t2 :focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 4px;
+  border-radius: 1px;
+}
+
+/* ── Type roles ─────────────────────────────────────────────────────────── */
+.t2-display {
+  font-family: Fraunces, Georgia, serif;
+  font-optical-sizing: auto;
+  font-variation-settings: 'SOFT' 30, 'WONK' 0;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+}
+
+.t2-serif {
+  font-family: Fraunces, Georgia, serif;
+  font-optical-sizing: auto;
+  font-variation-settings: 'SOFT' 50;
+}
+
+/* Small supporting text: captions, labels, locations. Body sans, not mono. */
+.t2-meta {
+  font-size: 0.8125rem;
+  letter-spacing: 0.01em;
+  color: hsl(var(--muted-foreground));
+}
+
+/* Plex Mono is reserved for dates and counts, where tabular figures earn it. */
+.t2-num {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.t2-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: hsl(var(--primary));
+}
+
+.t2-prose a,
+.t2-link {
+  color: hsl(var(--foreground));
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: hsl(var(--primary) / 0.5);
+  text-underline-offset: 0.22em;
+  transition: color 160ms ease, text-decoration-color 160ms ease;
+}
+.t2-prose a:hover,
+.t2-link:hover {
+  color: hsl(var(--primary));
+  text-decoration-color: hsl(var(--primary));
+}
+
+/* Inline code-like chips used for technologies — text only, no pills. */
+.t2-tag {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  /* Darker than --primary so the text clears 4.5:1 on its own tint. */
+  color: hsl(18 74% 35%);
+  background: hsl(var(--t2-highlight));
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+}
+.dark .t2-tag { color: hsl(var(--primary)); }
+
+/* Arrow that nudges diagonally on hover of its group. */
+.t2-arrow {
+  display: inline-block;
+  transition: transform 180ms cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+.group:hover .t2-arrow,
+.group:focus-visible .t2-arrow {
+  transform: translate(2px, -2px);
+}
+
+/* Paper texture: a barely-there fibre so the ground never reads as flat #fff. */
+html.t2 body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.38 0 0 0 0 0.28 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+}
+html.t2.dark body::before { opacity: 0.18; mix-blend-mode: screen; }
+
+@media (forced-colors: active) {
+  html.t2 body::before { display: none; }
+}

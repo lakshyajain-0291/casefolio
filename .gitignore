@@ -1,0 +1,44 @@
+### react ###
+.DS_*
+*.log
+logs
+**/*.backup.*
+**/*.back.*
+
+node_modules
+bower_components
+
+*.sublime*
+
+psd
+thumb
+sketch
+
+.env*
+!.env.sample
+
+# /src
+# /public/resume
+# /data
+
+/graphify-out
+/.claude
+
+qa-output/
+/.impeccable.root-owned
+dist/
+dist-example/
+/.impeccable/review
+/.impeccable
+
+# AI workflow files (kept locally, never committed)
+.serena/
+CLAUDE.md
+AGENTS.md
+.claude/
+graphify-out/
+
+# Private documents: unpublished co-authored papers and CV sources (kept locally)
+**/docs/projects-data/
+**/docs/resume-sources/
+**/public/resume/Resume_placement_offcampus.pdf

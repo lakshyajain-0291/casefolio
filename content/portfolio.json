@@ -1,0 +1,353 @@
+{
+  "schemaVersion": 2,
+  "updated": "2026-12-01",
+  "profile": {
+    "name": "Mira Castell",
+    "role": "Backend Engineer",
+    "institution": "Example Institute of Technology",
+    "graduationYear": 2026,
+    "location": "Lisbon, Portugal",
+    "about": "I build small, fast backend services and like measuring them. Recently I built Shortly, a URL shortener that serves redirects from cache in under 5 ms, and Ledgerline, a job queue for a student-run payments project.",
+    "summary": "Backend engineer who builds measurable services: a cache-first URL shortener and a Postgres-backed job queue.",
+    "availability": "Open to backend and infrastructure roles from mid-2026.",
+    "email": "mira@example.com",
+    "resume": "",
+    "links": {
+      "github": "https://github.com/mira-castell",
+      "website": "https://example.com"
+    }
+  },
+  "experience": [
+    {
+      "org": "Example Payments",
+      "title": "Backend Intern",
+      "start": "Jun 2025",
+      "end": "Aug 2025",
+      "location": "Remote",
+      "points": [
+        "Moved settlement reports from a nightly cron to a job queue, so a failed report retries on its own instead of waiting a day.",
+        "Added p95 latency dashboards for the three busiest endpoints."
+      ],
+      "links": []
+    }
+  ],
+  "projects": [
+    {
+      "slug": "shortly",
+      "title": "Shortly",
+      "tier": "system",
+      "summary": "A URL shortener that answers redirects from a cache and counts clicks off the hot path.",
+      "description": "A URL shortener with a Go API, Redis for hot redirects, Postgres for links, and a queue that counts clicks without slowing redirects down.",
+      "role": "Solo project",
+      "period": "2025",
+      "stack": [
+        "Go",
+        "Redis",
+        "PostgreSQL",
+        "NATS"
+      ],
+      "repo": "mira-castell/shortly",
+      "links": [
+        {
+          "label": "Source",
+          "url": "https://github.com/mira-castell/shortly",
+          "kind": "repo",
+          "status": "unchecked"
+        }
+      ],
+      "featured": true,
+      "problem": "Redirects must be fast and must not wait on analytics; creating a link must never hand out a code that is already taken.",
+      "approach": [
+        "Redirects read Redis first and fall back to Postgres, filling the cache on a miss.",
+        "Each click is published to a queue; a worker batches counts into Postgres.",
+        "Codes come from a per-instance counter encoded in base62, so instances never collide."
+      ],
+      "metrics": [
+        {
+          "id": "shortly-p95",
+          "value": "4.8",
+          "unit": "ms",
+          "label": "p95 redirect latency at 2,000 requests per second",
+          "kind": "measured",
+          "method": "k6 load test on a laptop, cache warm",
+          "source": "readme"
+        },
+        {
+          "id": "shortly-hit",
+          "value": "97",
+          "unit": "%",
+          "label": "cache hit ratio in the load test",
+          "kind": "measured",
+          "method": "Redis INFO stats during the k6 run",
+          "source": "readme"
+        }
+      ],
+      "diagram": "url-shortener",
+      "sources": [
+        "readme"
+      ]
+    },
+    {
+      "slug": "ledgerline",
+      "title": "Ledgerline",
+      "tier": "supporting",
+      "summary": "A Postgres-backed job queue with retries and a dead-letter table.",
+      "description": "A small job queue on Postgres (SELECT ... FOR UPDATE SKIP LOCKED) with exponential retries and a dead-letter table, used by a student payments project.",
+      "role": "Maintainer",
+      "period": "2024 - 2025",
+      "stack": [
+        "Python",
+        "PostgreSQL"
+      ],
+      "repo": "mira-castell/ledgerline",
+      "links": [
+        {
+          "label": "Source",
+          "url": "https://github.com/mira-castell/ledgerline",
+          "kind": "repo",
+          "status": "unchecked"
+        }
+      ],
+      "problem": "The project needed background jobs without running another service.",
+      "approach": [
+        "Workers claim jobs with SKIP LOCKED, so two workers never take the same job.",
+        "Failures back off exponentially; after five tries a job moves to a dead-letter table."
+      ],
+      "metrics": [
+        {
+          "id": "ledgerline-jobs",
+          "value": "40k",
+          "label": "jobs processed in the first semester",
+          "kind": "self-reported",
+          "source": "owner"
+        }
+      ],
+      "sources": [
+        "owner"
+      ]
+    },
+    {
+      "slug": "dotfiles",
+      "title": "dotfiles",
+      "tier": "other",
+      "summary": "Shell, editor and terminal setup, installable with one script.",
+      "description": "Shell, editor and terminal configuration with an idempotent install script.",
+      "stack": [
+        "Shell"
+      ],
+      "repo": "mira-castell/dotfiles",
+      "links": [
+        {
+          "label": "Source",
+          "url": "https://github.com/mira-castell/dotfiles",
+          "kind": "repo",
+          "status": "unchecked"
+        }
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Example Institute of Technology",
+      "degree": "B.Sc. Computer Science",
+      "period": "2022 - 2026",
+      "grade": "8.6/10",
+      "courses": [
+        {
+          "name": "Operating Systems",
+          "grade": "A"
+        },
+        {
+          "name": "Computer Networks",
+          "grade": "A"
+        },
+        {
+          "name": "Databases",
+          "grade": "A-"
+        }
+      ]
+    }
+  ],
+  "recognition": [
+    "Finalist, Example Hackathon 2025 (backend track)"
+  ],
+  "leadership": [
+    {
+      "role": "Organiser",
+      "org": "Systems Reading Group",
+      "period": "2024 - 2025",
+      "description": "Ran a weekly paper-reading session on distributed systems."
+    }
+  ],
+  "skills": {
+    "groups": [
+      {
+        "name": "Languages",
+        "items": [
+          "Go",
+          "Python",
+          "SQL"
+        ]
+      },
+      {
+        "name": "Infrastructure",
+        "items": [
+          "PostgreSQL",
+          "Redis",
+          "NATS",
+          "Docker"
+        ]
+      }
+    ],
+    "highlights": [
+      {
+        "name": "Go",
+        "area": "Backend",
+        "evidence": "Shortly's API and click worker"
+      },
+      {
+        "name": "PostgreSQL",
+        "area": "Data",
+        "evidence": "Ledgerline's queue and Shortly's link store"
+      }
+    ],
+    "tools": [
+      {
+        "name": "Go"
+      },
+      {
+        "name": "Python"
+      },
+      {
+        "name": "PostgreSQL"
+      },
+      {
+        "name": "Redis"
+      },
+      {
+        "name": "Docker"
+      }
+    ]
+  },
+  "sources": {
+    "readme": {
+      "label": "Shortly README (benchmarks section)",
+      "kind": "readme",
+      "url": "https://github.com/mira-castell/shortly#benchmarks"
+    },
+    "owner": {
+      "label": "Reported by Mira",
+      "kind": "owner"
+    }
+  },
+  "github": {
+    "stats": {
+      "totalPublicRepos": 12,
+      "totalStars": 58,
+      "totalForks": 9,
+      "totalCommits": "640",
+      "featuredRepos": 3,
+      "totalContributions": 812,
+      "contributionsAsOf": "2026-12-01",
+      "contributionsSince": 2023
+    },
+    "user": {
+      "login": "mira-castell",
+      "name": "Mira Castell",
+      "bio": "Backend engineer.",
+      "html_url": "https://github.com/mira-castell",
+      "public_repos": 12,
+      "followers": 24,
+      "following": 10,
+      "location": "Lisbon, Portugal",
+      "created_at": "2022-09-01T10:00:00Z",
+      "updated_at": "2026-12-01T10:00:00Z",
+      "avatar_url": "",
+      "company": "",
+      "email": ""
+    },
+    "repositories": [
+      {
+        "name": "shortly",
+        "full_name": "mira-castell/shortly",
+        "html_url": "https://github.com/mira-castell/shortly",
+        "description": "Cache-first URL shortener in Go",
+        "homepage": "",
+        "stargazers_count": 41,
+        "watchers_count": 41,
+        "forks_count": 10,
+        "language": "Go",
+        "topics": [
+          "go",
+          "redis",
+          "postgres"
+        ],
+        "commits": 210,
+        "updated_at": "2026-11-20T10:00:00Z",
+        "created_at": "2025-02-01T10:00:00Z"
+      },
+      {
+        "name": "ledgerline",
+        "full_name": "mira-castell/ledgerline",
+        "html_url": "https://github.com/mira-castell/ledgerline",
+        "description": "Postgres job queue with retries",
+        "homepage": "",
+        "stargazers_count": 15,
+        "watchers_count": 15,
+        "forks_count": 3,
+        "language": "Python",
+        "topics": [
+          "postgres",
+          "queue"
+        ],
+        "commits": 180,
+        "updated_at": "2026-11-20T10:00:00Z",
+        "created_at": "2025-02-01T10:00:00Z"
+      },
+      {
+        "name": "dotfiles",
+        "full_name": "mira-castell/dotfiles",
+        "html_url": "https://github.com/mira-castell/dotfiles",
+        "description": "Shell and editor setup",
+        "homepage": "",
+        "stargazers_count": 2,
+        "watchers_count": 2,
+        "forks_count": 0,
+        "language": "Shell",
+        "topics": [
+          "dotfiles"
+        ],
+        "commits": 95,
+        "updated_at": "2026-11-20T10:00:00Z",
+        "created_at": "2025-02-01T10:00:00Z"
+      }
+    ],
+    "languageStats": {
+      "Go": 50,
+      "Python": 33.3,
+      "Shell": 16.7
+    },
+    "contributions": [
+      {
+        "date": "2026-11-30",
+        "count": 3,
+        "level": 1
+      },
+      {
+        "date": "2026-12-01",
+        "count": 5,
+        "level": 2
+      }
+    ],
+    "recentActivity": [
+      {
+        "created_at": "2026-11-30T15:00:00Z",
+        "payload": {
+          "ref": "refs/heads/main"
+        },
+        "repo": "mira-castell/shortly",
+        "type": "PushEvent"
+      }
+    ]
+  }
+}
