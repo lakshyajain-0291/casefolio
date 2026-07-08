@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import type { ArchitectureSpec } from '../architecture/types';
-import { neighbourhood } from './layout';
+import type { ArchitectureSpec } from 'archwalk';
+import { neighbourhood } from 'archwalk';
 
 /** Content-box width of an element, tracked with ResizeObserver (0 until measured). */
 export function useElementWidth<T extends HTMLElement>() {

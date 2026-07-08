@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import type { ArchitectureSpec, ArchNodeKind, FlowStep } from '../../../shared/content';
 import { useDiagramSelection, useElementWidth } from '../../../shared/content/diagram/hooks';
-import { layoutDiagram, roundedPath, type LayoutEdge, type LayoutNode } from '../../../shared/content/diagram/layout';
+import { layoutDiagram, roundedPath, type LayoutEdge, type LayoutNode } from 'archwalk';
 import { usePrefersReducedMotion } from '../../../shared/hooks/usePrefersReducedMotion';
 import { SCENES, hasScene } from '../../../shared/three/sceneRegistry';
 import { SceneErrorBoundary, sceneUnavailableReason } from '../../../shared/three/guards';

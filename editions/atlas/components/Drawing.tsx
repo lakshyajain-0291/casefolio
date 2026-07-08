@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ArchitectureSpec, ArchNodeKind } from '../../../shared/content';
-import { layoutDiagram, roundedPath, type LayoutEdge, type LayoutNode } from '../../../shared/content/diagram/layout';
+import { layoutDiagram, roundedPath, type LayoutEdge, type LayoutNode } from 'archwalk';
 import { useElementWidth } from '../../../shared/content/diagram/hooks';
 import { usePrefersReducedMotion } from '../../../shared/hooks/usePrefersReducedMotion';
 import { Icon } from './Icon';

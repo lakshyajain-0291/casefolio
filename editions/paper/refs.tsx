@@ -1,5 +1,6 @@
 import { createContext, useContext, useId, type ReactNode } from 'react';
 import type { PortfolioContent, Source } from '../../shared/content';
+import { diagramSources } from '../../shared/content/diagramMeta';
 
 export interface Reference {
   n: number;
@@ -18,7 +19,7 @@ export function orderReferences(content: PortfolioContent): Reference[] {
     c.outcomes.forEach((m) => add(m.source));
     c.sources.forEach(add);
   });
-  Object.values(content.diagrams).forEach((d) => d.sources.forEach(add));
+  Object.values(content.diagrams).forEach((d) => diagramSources(d).forEach(add));
   return order.map((id, i) => ({ n: i + 1, source: content.sources[id] }));
 }
 

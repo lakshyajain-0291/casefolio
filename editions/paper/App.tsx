@@ -7,6 +7,7 @@ import { CodeRecord, Education, Experience, OtherProjects, Recognition, Referenc
 import { Colophon, useKonami } from './editions';
 import { RefsProvider, orderReferences, type Reference } from './refs';
 import { useProjectRoute, type Navigate } from './route';
+import { diagramSources } from '../../shared/content/diagramMeta';
 
 type Theme = 'auto' | 'light' | 'dark';
 const THEME_KEY = 'paper-theme';
@@ -270,7 +271,7 @@ function CaseStudyRoute({ content, slug, navigate }: { content: PortfolioContent
     );
   }
   const diagram = study.diagramId ? content.diagrams[study.diagramId] : undefined;
-  const cited = new Set([...study.sources, ...study.outcomes.map((m) => m.source), ...(diagram?.sources ?? [])]);
+  const cited = new Set([...study.sources, ...study.outcomes.map((m) => m.source), ...(diagram ? diagramSources(diagram) : [])]);
   const local: Reference[] = refs.filter((r) => cited.has(r.source.id));
   return (
     <RefsProvider refs={refs}>

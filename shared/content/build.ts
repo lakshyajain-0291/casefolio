@@ -11,6 +11,7 @@ import { DIAGRAMS } from './architecture';
 import type { RawGithubRepo } from './raw';
 import type { JsonLink, PortfolioJson } from './schema';
 import type { CaseStudy, Link, PortfolioContent, ProjectCard, ProjectSummary, RepoFacts, Source } from './types';
+import { diagramConfirmed } from './diagramMeta';
 
 export interface BuildOptions {
   includeUnverified?: boolean;
@@ -115,7 +116,7 @@ export function buildContent(json: PortfolioJson, options: BuildOptions = {}): P
     });
 
   const diagrams = Object.fromEntries(
-    DIAGRAMS.filter((d) => keep(`diagram:${d.id}`, d.confirmed)).map((d) => [d.id, d]),
+    DIAGRAMS.filter((d) => keep(`diagram:${d.id}`, diagramConfirmed(d))).map((d) => [d.id, d]),
   );
 
   const sources: Record<string, Source> = Object.fromEntries(

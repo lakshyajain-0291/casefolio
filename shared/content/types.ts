@@ -5,7 +5,7 @@
  * whether it was measured, targeted or self-reported.
  */
 import type { GitHubDataset } from '../github/githubDataset';
-import type { ArchitectureSpec } from './architecture/types';
+import type { ArchitectureSpec } from 'archwalk';
 
 export type SourceKind = 'resume' | 'cv' | 'readme' | 'report' | 'code' | 'repo-doc' | 'github-api' | 'owner' | 'paper';
 

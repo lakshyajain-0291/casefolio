@@ -51,7 +51,8 @@ flowchart LR
 | [`build/content-plugin.ts`](../build/content-plugin.ts) | serves `/data/portfolio.json` in development, adds it to the build, writes the `<title>` and link-preview tags, and provides the first-paint `PROFILE` |
 | [`shared/content/build.ts`](../shared/content/build.ts) | `buildContent`: turns the JSON into `PortfolioContent` (case studies, projects, repository facts, diagrams, sources) and hides unverified items in production |
 | [`shared/content/ContentProvider.tsx`](../shared/content/ContentProvider.tsx) | fetches the JSON once and shares the result; `useContent` reads it |
-| [`shared/content/diagram/`](../shared/content/diagram) | the diagram engine: `layoutDiagram`, `useDiagramSelection`, `useFlowPlayer` |
+| [`packages/core`](../../../packages/core) (`archwalk`) | the diagram engine: spec types, `layoutDiagram`, `validateSpec`, `FlowPlayer` |
+| [`shared/content/diagram/`](../shared/content/diagram) | React hooks for the figures: `useElementWidth`, `useDiagramSelection` |
 | [`shared/three/`](../shared/three) | the scene kit, the lazy scene registry and the WebGL guards |
 | [`editions/index.ts`](../editions/index.ts) | the edition registry: id, aliases, name, loader, fonts |
 | [`src/main.tsx`](../src/main.tsx) | picks the edition, preloads its fonts and mounts it |
@@ -115,7 +116,7 @@ classDiagram
         +ArchNode[] nodes
         +ArchEdge[] edges
         +ArchFlow[] flows
-        +string[] sources
+        +Meta meta
     }
     class ArchNode {
         +string id
@@ -149,7 +150,7 @@ classDiagram
     ArchFlow "1" o-- "*" FlowStep
 ```
 
-`layoutDiagram(spec, width)` in [`layout.ts`](../shared/content/diagram/layout.ts) is a pure function with no
+`layoutDiagram(spec, width)` in [`archwalk`](../../../packages/core/src/layout.ts) is a pure function with no
 layout library:
 
 - **wide** (640 px and up): tiers are columns. Edges leave from ports spread along the facing sides and turn in
@@ -174,8 +175,9 @@ stateDiagram-v2
     [*] --> Paused: reduced motion requested
 ```
 
-`useFlowPlayer` drives the home-page figures. Each step lights only the nodes and edges it names. On a case-study
-page the figure stays pinned while you scroll through the steps instead.
+This is archwalk's `FlowPlayer`. The editions do not autoplay today: a reader picks a flow and steps through it,
+and each step lights only the nodes and edges it names. On a case-study page the figure stays pinned while you
+scroll through the steps.
 
 ### 3D models
 
@@ -204,8 +206,8 @@ data, and `SceneErrorBoundary` keeps a failing scene from taking the page down.
 
 ## Testing
 
-- `npm run typecheck`: strict TypeScript over `shared/`, `editions/`, `content/`, `src/` and `tests/`.
-- `npm test`: renders every edition from the registry with the demo persona in jsdom (WebGL stubbed) and waits
+- `pnpm typecheck`: strict TypeScript over `shared/`, `editions/`, `content/`, `src/` and `tests/`.
+- `pnpm test`: renders every edition from the registry with the demo persona in jsdom (WebGL stubbed) and waits
   for content that only the JSON holds.
 - `node scripts/qa/check-bundle.mjs`: three.js and other heavy code stay out of the Paper's and Blueprint's
   initial bundles.

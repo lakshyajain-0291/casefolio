@@ -1,4 +1,4 @@
-import type { ArchitectureSpec } from './types';
+import type { ArchitectureSpec } from 'archwalk';
 
 /**
  * Diagram specs come from the content directory (content/diagrams/*.ts, or
