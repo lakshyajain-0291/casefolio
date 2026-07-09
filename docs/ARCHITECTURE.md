@@ -52,7 +52,7 @@ flowchart LR
 | [`shared/content/build.ts`](../shared/content/build.ts) | `buildContent`: turns the JSON into `PortfolioContent` (case studies, projects, repository facts, diagrams, sources) and hides unverified items in production |
 | [`shared/content/ContentProvider.tsx`](../shared/content/ContentProvider.tsx) | fetches the JSON once and shares the result; `useContent` reads it |
 | [`packages/core`](../../../packages/core) (`archwalk`) | the diagram engine: spec types, `layoutDiagram`, `validateSpec`, `FlowPlayer` |
-| [`shared/content/diagram/`](../shared/content/diagram) | React hooks for the figures: `useElementWidth`, `useDiagramSelection` |
+| [`packages/react`](../../../packages/react) (`@archwalk/react`) | `ArchitectureFigure`, `FlowWalkthrough`, `FlowStepper` and the hooks (`useDiagramSelection`, `useFlowPlayer`) |
 | [`shared/three/`](../shared/three) | the scene kit, the lazy scene registry and the WebGL guards |
 | [`editions/index.ts`](../editions/index.ts) | the edition registry: id, aliases, name, loader, fonts |
 | [`src/main.tsx`](../src/main.tsx) | picks the edition, preloads its fonts and mounts it |
@@ -159,8 +159,11 @@ layout library:
   rest run in channels on the right.
 - Edges carry a number instead of a text label, and a text list explains each number, so labels never collide.
 
-Both the Paper (`DiagramSvg`, `ArchitectureFigure`, `FlowWalkthrough`) and the Blueprint (`BlueprintDrawing`,
-`FlowStepper`) render the same layout in their own style.
+One renderer draws it: archwalk's `drawLayout` turns the layout into SVG elements with a theme (`paper` or
+`blueprint`: node shapes, label metrics, arrowheads, markers), and `<ArchitectureFigure>` from
+[`@archwalk/react`](../../../packages/react) renders them. The Paper's `DiagramSvg` and the Blueprint's
+`BlueprintDrawing` are thin wrappers that pick a theme and class names; the edition CSS does the rest. The
+Blueprint adds its dimension lines as an overlay. `renderSvg` in archwalk produces the same drawing as a static SVG.
 
 ### Playing a flow
 

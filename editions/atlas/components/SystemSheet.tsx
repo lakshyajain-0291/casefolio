@@ -1,11 +1,12 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import type { ArchitectureSpec, CaseStudy, Link as ContentLink, Metric, MetricKind, Source } from '../../../shared/content';
-import { useDiagramSelection } from '../../../shared/content/diagram/hooks';
+import { useDiagramSelection } from '@archwalk/react';
 import { usePrefersReducedMotion } from '../../../shared/hooks/usePrefersReducedMotion';
 import { SCENES } from '../../../shared/three/sceneRegistry';
 import { SceneErrorBoundary, sceneUnavailableReason } from '../../../shared/three/guards';
 import type { AtlasTheme } from '../../../shared/three/scenes/kit';
-import { BlueprintDrawing, FlowStepper, KIND_LABEL, type DrawnDimension, type StepRef } from './Drawing';
+import { KIND_LABEL } from 'archwalk';
+import { BlueprintDrawing, FlowStepper, type DrawnDimension, type StepRef } from './Drawing';
 import { Icon } from './Icon';
 import { Sheet } from './Sheet';
 

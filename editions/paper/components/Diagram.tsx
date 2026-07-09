@@ -1,7 +1,6 @@
 import { Suspense, useEffect, useState } from 'react';
-import type { ArchitectureSpec, ArchNodeKind, FlowStep } from '../../../shared/content';
-import { useDiagramSelection, useElementWidth } from '../../../shared/content/diagram/hooks';
-import { layoutDiagram, roundedPath, type LayoutEdge, type LayoutNode } from 'archwalk';
+import { ArchitectureFigure as Figure, type DiagramSelection } from '@archwalk/react';
+import type { ArchitectureSpec, FlowStep } from '../../../shared/content';
 import { usePrefersReducedMotion } from '../../../shared/hooks/usePrefersReducedMotion';
 import { SCENES, hasScene } from '../../../shared/three/sceneRegistry';
 import { SceneErrorBoundary, sceneUnavailableReason } from '../../../shared/three/guards';
@@ -11,16 +10,6 @@ import type { SceneTheme } from '../../../shared/three/scenes/kit';
 
 export const hasModel = (id: string) => hasScene(id);
 
-const KIND_LABEL: Record<ArchNodeKind, string> = {
-  client: 'client',
-  service: 'service',
-  worker: 'worker',
-  store: 'store',
-  queue: 'queue',
-  external: 'external service',
-  cluster: 'node cluster',
-};
-
 export interface Lit {
   nodes: Set<string>;
   edges: Set<string>;
@@ -29,64 +18,7 @@ export interface Lit {
 const NONE: Lit = { nodes: new Set(), edges: new Set() };
 export const litFor = (step: FlowStep | null | undefined): Lit => (step ? { nodes: new Set(step.nodes), edges: new Set(step.edges) } : NONE);
 
-const LABEL_CHAR_PX = 7.7;
-/** Layout width for a scaled-down side-column figure: wide enough for tiers as columns. */
-const WIDE_AT = 760;
-
-/** Splits a label into at most two lines that fit the box. */
-function wrapLabel(label: string, width: number): string[] {
-  if (label.length * LABEL_CHAR_PX <= width) return [label];
-  const words = label.split(' ');
-  let best: [string, string] = [label, ''];
-  let bestDiff = Infinity;
-  for (let i = 1; i < words.length; i++) {
-    const a = words.slice(0, i).join(' ');
-    const b = words.slice(i).join(' ');
-    const diff = Math.abs(a.length - b.length);
-    if (diff < bestDiff) {
-      best = [a, b];
-      bestDiff = diff;
-    }
-  }
-  return best[1] ? best : [label];
-}
-
-function NodeShape({ n }: { n: LayoutNode }) {
-  const { x, y, w, h, node } = n;
-  const common = { 'data-kind': node.kind, 'data-status': node.status } as const;
-  if (node.kind === 'cluster') {
-    return (
-      <>
-        <rect className="n-box" {...common} x={x + 6} y={y - 6} width={w - 6} height={h} />
-        <rect className="n-box" {...common} x={x} y={y} width={w - 6} height={h} />
-      </>
-    );
-  }
-  if (node.kind === 'store' || node.kind === 'client') {
-    // Stores carry a lid rule, clients a title-bar rule.
-    const r = node.kind === 'store' ? 8 : 5;
-    return (
-      <>
-        <rect className="n-box" {...common} x={x} y={y} width={w} height={h} />
-        <path className="n-box" {...common} d={`M ${x} ${y + r} H ${x + w}`} style={{ fill: 'none' }} />
-      </>
-    );
-  }
-  return <rect className="n-box" {...common} x={x} y={y} width={w} height={h} />;
-}
-
-function Arrowhead({ e }: { e: LayoutEdge }) {
-  const pts = e.points;
-  if (pts.length < 2) return null;
-  const tip = pts[pts.length - 1];
-  const prev = pts[pts.length - 2];
-  const angle = Math.atan2(tip.y - prev.y, tip.x - prev.x);
-  const size = 7;
-  const p = (a: number) => `${tip.x - size * Math.cos(angle + a)},${tip.y - size * Math.sin(angle + a)}`;
-  return <polygon className="e-head" points={`${tip.x},${tip.y} ${p(0.42)} ${p(-0.42)}`} />;
-}
-
-/** The figure itself: an SVG drawn at true pixel width from the shared layout. */
+/** The figure itself: archwalk's paper theme, drawn at true pixel width. */
 export function DiagramSvg({
   spec,
   lit,
@@ -111,78 +43,20 @@ export function DiagramSvg({
    */
   stepNumber?: number;
 }) {
-  const { ref, width } = useElementWidth<HTMLDivElement>();
-  const reduced = usePrefersReducedMotion();
-  // In a side column, lay out at a roomy width and scale the drawing down to fit.
-  const scaled = preferWide && width >= 420 && width < WIDE_AT;
-  const layout = width >= 240 ? layoutDiagram(spec, scaled ? WIDE_AT : width) : null;
-  const shownW = layout ? (scaled ? width : layout.width) : 0;
-  const shownH = layout ? (scaled ? (layout.height * width) / layout.width : layout.height) : 0;
-  const active = lit.nodes.size > 0 || lit.edges.size > 0;
-  const summary = `${spec.title}. ${spec.nodes.length} components and ${spec.edges.length} connections, listed in the text.`;
-
   return (
-    <div className="p-figure-frame" ref={ref}>
-      {layout && (
-        <svg className="p-diagram" width={shownW} height={shownH} viewBox={`0 0 ${layout.width} ${layout.height}`} role="img" aria-label={summary}>
-          {layout.groups.map((g) => (
-            <g key={g.id}>
-              <rect className="g-box" x={g.x} y={g.y} width={g.w} height={g.h} />
-              <text className="g-label" x={g.x + 10} y={g.y + 16}>
-                {g.label}
-              </text>
-            </g>
-          ))}
-          {layout.edges.map((e) => {
-            const on = lit.edges.has(e.id);
-            const d = roundedPath(e.points);
-            return (
-              <g key={e.id} data-lit={on} data-dim={active && !on}>
-                <path className="e-line" data-async={e.edge.sync === false} d={d} />
-                <Arrowhead e={e} />
-                {on && pulse && !reduced && (
-                  <circle className="e-pulse" r={3.5}>
-                    <animateMotion dur="1.6s" repeatCount="indefinite" path={d} />
-                  </circle>
-                )}
-              </g>
-            );
-          })}
-          {layout.edges.map((e) => {
-            const on = lit.edges.has(e.id);
-            if (!markers || (stepNumber !== undefined && !on)) return null;
-            return (
-              <g key={`m-${e.id}`} data-lit={on} data-dim={active && !on}>
-                <rect className="e-mark" x={e.marker.x - 10} y={e.marker.y - 10} width={20} height={20} />
-                <text className="e-mark-n" x={e.marker.x} y={e.marker.y + 4.2} textAnchor="middle">
-                  {stepNumber ?? e.index}
-                </text>
-              </g>
-            );
-          })}
-          {layout.nodes.map((n) => {
-            const lines = wrapLabel(n.node.label, n.w - 24);
-            const kind = n.node.status === 'planned' ? 'planned' : KIND_LABEL[n.node.kind];
-            return (
-              <g key={n.id} data-lit={lit.nodes.has(n.id)} data-dim={active && !lit.nodes.has(n.id)}>
-                <NodeShape n={n} />
-                {lines.map((line, i) => (
-                  <text key={line} className="n-label" x={n.x + 12} y={n.y + (lines.length > 1 ? 23 + i * 17 : 28)}>
-                    {line}
-                  </text>
-                ))}
-                {lines.length === 1 && (
-                  <text className="n-kind" x={n.x + 12} y={n.y + 46}>
-                    {kind}
-                  </text>
-                )}
-                {onSelect && <rect className="n-hit" x={n.x} y={n.y} width={n.w} height={n.h} onClick={() => onSelect(n.id)} aria-hidden="true" />}
-              </g>
-            );
-          })}
-        </svg>
-      )}
-    </div>
+    <Figure
+      spec={spec}
+      theme="paper"
+      lit={lit}
+      onSelect={onSelect}
+      pulse={pulse}
+      stepNumber={stepNumber}
+      markers={markers}
+      preferWide={preferWide}
+      className="p-diagram"
+      frameClassName="p-figure-frame"
+      label={`${spec.title}. ${spec.nodes.length} components and ${spec.edges.length} connections, listed in the text.`}
+    />
   );
 }
 
@@ -243,7 +117,7 @@ function Model({ spec, step }: { spec: ArchitectureSpec; step: { flowId: string;
   );
 }
 
-type Selection = ReturnType<typeof useDiagramSelection>;
+type Selection = DiagramSelection;
 
 /**
  * The case-study figure and its flows, walked one step at a time by the reader.

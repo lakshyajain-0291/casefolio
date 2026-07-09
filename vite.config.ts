@@ -19,6 +19,7 @@ export default defineConfig(({ mode }) => {
         // The content directory: content/, or content/<VITE_CONTENT> (e.g. the demo persona).
         "@content": path.resolve(__dirname, "content", contentDir),
       },
+      dedupe: ["react", "react-dom"],
     },
   };
 });

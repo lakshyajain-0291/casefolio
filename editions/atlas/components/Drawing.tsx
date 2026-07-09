@@ -1,19 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ArchitectureSpec, ArchNodeKind } from '../../../shared/content';
-import { layoutDiagram, roundedPath, type LayoutEdge, type LayoutNode } from 'archwalk';
-import { useElementWidth } from '../../../shared/content/diagram/hooks';
+import { ArchitectureFigure } from '@archwalk/react';
+import type { DiagramLayout } from 'archwalk';
+import type { ArchitectureSpec } from '../../../shared/content';
 import { usePrefersReducedMotion } from '../../../shared/hooks/usePrefersReducedMotion';
 import { Icon } from './Icon';
-
-export const KIND_LABEL: Record<ArchNodeKind, string> = {
-  client: 'client',
-  service: 'service',
-  worker: 'worker',
-  store: 'store',
-  queue: 'queue',
-  external: 'external service',
-  cluster: 'node cluster',
-};
 
 /** A number drawn on the sheet: a dimension line under a box, or a leader from a connection. */
 export interface DrawnDimension {
@@ -53,7 +43,7 @@ const labelWidth = (d: DrawnDimension, keyOnly = false) => labelText(d, keyOnly)
  * dimension runs along the box's bottom or top edge; a connection gets a leader
  * from its numbered marker in one of six directions.
  */
-function placeDimensions(dims: DrawnDimension[], layout: ReturnType<typeof layoutDiagram>, height: number): PlacedDimension[] {
+function placeDimensions(dims: DrawnDimension[], layout: DiagramLayout, height: number): PlacedDimension[] {
   const hard: Rect[] = [
     ...layout.nodes.map((n) => ({ x: n.x - 3, y: n.y - 9, w: n.w + 6, h: n.h + 12 })),
     ...layout.groups.map((g) => ({ x: g.x, y: g.y, w: Math.min(g.w, 24 + g.label.length * 7.6), h: 22 })),
@@ -156,74 +146,6 @@ export interface Lit {
   edges: Set<string>;
 }
 
-/** Condensed caps run about 8.6px per character at 15px. */
-const LABEL_CHAR_PX = 8.6;
-
-function wrapLabel(label: string, width: number): string[] {
-  if (label.length * LABEL_CHAR_PX <= width) return [label];
-  const words = label.split(' ');
-  let best: [string, string] = [label, ''];
-  let bestDiff = Infinity;
-  for (let i = 1; i < words.length; i++) {
-    const a = words.slice(0, i).join(' ');
-    const b = words.slice(i).join(' ');
-    const diff = Math.max(a.length, b.length);
-    if (diff < bestDiff) {
-      best = [a, b];
-      bestDiff = diff;
-    }
-  }
-  return best[1] ? best : [label];
-}
-
-function NodeShape({ n }: { n: LayoutNode }) {
-  const { x, y, w, h, node } = n;
-  const common = { 'data-kind': node.kind, 'data-status': node.status } as const;
-  if (node.kind === 'cluster') {
-    return (
-      <>
-        <rect className="n-box" {...common} x={x + 7} y={y - 7} width={w - 7} height={h} />
-        <rect className="n-box" {...common} x={x + 3.5} y={y - 3.5} width={w - 7} height={h} />
-        <rect className="n-box" {...common} x={x} y={y} width={w - 7} height={h} />
-      </>
-    );
-  }
-  if (node.kind === 'store') {
-    return (
-      <>
-        <rect className="n-box" {...common} x={x} y={y} width={w} height={h} rx={4} />
-        <path className="n-box" {...common} d={`M ${x} ${y + 9} H ${x + w} M ${x} ${y + 14} H ${x + w}`} style={{ fill: 'none' }} />
-      </>
-    );
-  }
-  return <rect className="n-box" {...common} x={x} y={y} width={w} height={h} rx={node.kind === 'client' ? 10 : 0} />;
-}
-
-/** Orange corner ticks: the revision mark on the selected component. */
-function Ticks({ n }: { n: LayoutNode }) {
-  const { x, y, w, h } = n;
-  const t = 9;
-  const o = 4;
-  const d = [
-    `M ${x - o} ${y - o + t} V ${y - o} H ${x - o + t}`,
-    `M ${x + w + o - t} ${y - o} H ${x + w + o} V ${y - o + t}`,
-    `M ${x + w + o} ${y + h + o - t} V ${y + h + o} H ${x + w + o - t}`,
-    `M ${x - o + t} ${y + h + o} H ${x - o} V ${y + h + o - t}`,
-  ].join(' ');
-  return <path className="n-tick" d={d} />;
-}
-
-function Arrowhead({ e }: { e: LayoutEdge }) {
-  const pts = e.points;
-  if (pts.length < 2) return null;
-  const tip = pts[pts.length - 1];
-  const prev = pts[pts.length - 2];
-  const angle = Math.atan2(tip.y - prev.y, tip.x - prev.x);
-  const size = 8;
-  const p = (a: number) => `${tip.x - size * Math.cos(angle + a)},${tip.y - size * Math.sin(angle + a)}`;
-  return <polygon className="e-head" points={`${tip.x},${tip.y} ${p(0.36)} ${p(-0.36)}`} />;
-}
-
 /** True once the element has been on screen; the line draw runs then, once. */
 function useSeenOnce<T extends Element>() {
   const ref = useRef<T>(null);
@@ -259,91 +181,26 @@ export function BlueprintDrawing({
   onSelect: (id: string) => void;
   dims?: DrawnDimension[];
 }) {
-  const { ref, width } = useElementWidth<HTMLDivElement>();
   const seen = useSeenOnce<HTMLDivElement>();
   const reduced = usePrefersReducedMotion();
-  const layout = width >= 240 ? layoutDiagram(spec, width, { nodeHeight: 64 }) : null;
-  const active = lit.nodes.size > 0;
-  // Room below the last row for dimension lines.
-  const height = layout ? layout.height + (dims.length ? 24 : 0) : 0;
-  const summary = `${spec.title}. ${spec.nodes.length} components and ${spec.edges.length} connections, listed below the drawing.`;
-
   return (
-    <div
-      ref={(el) => {
-        (ref as React.MutableRefObject<HTMLDivElement | null>).current = el;
-        (seen.ref as React.MutableRefObject<HTMLDivElement | null>).current = el;
-      }}
-    >
-      {layout && (
-        <svg
-          className="a-diagram"
-          width={layout.width}
-          height={height}
-          viewBox={`0 0 ${layout.width} ${height}`}
-          role="img"
-          aria-label={summary}
-          data-drawn={seen.seen || reduced}
-        >
-          {layout.groups.map((g) => (
-            <g key={g.id}>
-              <rect className="g-box" x={g.x} y={g.y} width={g.w} height={g.h} />
-              <text className="g-label" x={g.x + 10} y={g.y + 16}>
-                {g.label.toUpperCase()}
-              </text>
-            </g>
-          ))}
-          {layout.edges.map((e) => {
-            const on = lit.edges.has(e.id);
-            const d = roundedPath(e.points);
-            return (
-              <g key={e.id} data-lit={on} data-dim={active && !on}>
-                <path className="e-line" data-async={e.edge.sync === false} d={d} />
-                <path className="e-draw" data-async={e.edge.sync === false} d={d} pathLength={1} style={{ opacity: on ? 0 : undefined }} />
-                <Arrowhead e={e} />
-              </g>
-            );
-          })}
-          {layout.edges.map((e) => {
-            const on = lit.edges.has(e.id);
-            return (
-              <g key={`m-${e.id}`} data-lit={on} data-dim={active && !on}>
-                <circle className="e-mark" cx={e.marker.x} cy={e.marker.y} r={11} />
-                <text className="e-mark-n" x={e.marker.x} y={e.marker.y + 4.2} textAnchor="middle">
-                  {e.index}
-                </text>
-              </g>
-            );
-          })}
-          {layout.nodes.map((n) => {
-            const lines = wrapLabel(n.node.label.toUpperCase(), n.w - 30);
-            const kind = n.node.status === 'planned' ? 'planned' : KIND_LABEL[n.node.kind];
-            const on = lit.nodes.has(n.id);
-            const inset = n.node.kind === 'cluster' ? 7 : 0;
-            return (
-              <g key={n.id} data-lit={on} data-dim={active && !on} data-selected={selected === n.id}>
-                <NodeShape n={n} />
-                <Ticks n={{ ...n, w: n.w - inset }} />
-                {lines.map((line, i) => (
-                  <text key={line} className="n-label" x={n.x + 14} y={n.y + (lines.length > 1 ? 24 + i * 17 : 28)}>
-                    {line}
-                  </text>
-                ))}
-                {lines.length === 1 && (
-                  <text className="n-kind" x={n.x + 14} y={n.y + 48}>
-                    {kind}
-                  </text>
-                )}
-                <rect className="n-hit" x={n.x} y={n.y} width={n.w} height={n.h} onClick={() => onSelect(n.id)} aria-hidden="true" />
-              </g>
-            );
-          })}
-          {placeDimensions(dims, layout, height).map((p) => (
-            <Dimension key={p.d.key} p={p} />
-          ))}
-        </svg>
-      )}
-    </div>
+    <ArchitectureFigure
+      spec={spec}
+      theme="blueprint"
+      lit={lit}
+      selected={selected}
+      onSelect={onSelect}
+      drawLines
+      className="a-diagram"
+      frameRef={seen.ref}
+      label={`${spec.title}. ${spec.nodes.length} components and ${spec.edges.length} connections, listed below the drawing.`}
+      svgProps={{ 'data-drawn': seen.seen || reduced }}
+      // Room below the last row for dimension lines.
+      extraHeight={dims.length ? 24 : 0}
+      overlay={(layout, height) =>
+        placeDimensions(dims, layout, height).map((p) => <Dimension key={p.d.key} p={p} />)
+      }
+    />
   );
 }
 

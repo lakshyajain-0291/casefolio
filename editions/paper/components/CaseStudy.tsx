@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { PROFILE, type ArchitectureSpec, type CaseStudy as Study, type Link, type Metric, type MetricKind } from '../../../shared/content';
-import { useDiagramSelection } from '../../../shared/content/diagram/hooks';
+import { useDiagramSelection } from '@archwalk/react';
 import { Cite } from '../refs';
 import { ArchitectureFigure, FlowWalkthrough, Parts } from './Diagram';
 import { projectHref, type Navigate } from '../route';
