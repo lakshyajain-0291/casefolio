@@ -7,7 +7,7 @@
  *   node scripts/qa/check-bundle.mjs
  *
  * Fails (exit 1) when the Atlas or Paper initial graph contains three.js, R3F,
- * drei, GSAP, Lenis or Framer Motion. The shared 3D scenes must stay in lazy chunks.
+ * drei, GSAP, Lenis or Framer Motion, or when a 3D scene is not a lazy chunk.
  */
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, existsSync } from 'node:fs';
@@ -34,7 +34,8 @@ function packagesIn(file) {
   const { sources } = JSON.parse(readFileSync(map, 'utf8'));
   const found = new Set();
   for (const s of sources) {
-    const m = s.match(/node_modules\/((?:@[^/]+\/)?[^/]+)/);
+    // The last node_modules segment names the package (pnpm nests them under node_modules/.pnpm/...).
+    const m = s.match(/.*node_modules\/((?:@[^/]+\/)?[^/]+)/);
     if (m && HEAVY.includes(m[1])) found.add(m[1]);
   }
   return found;
