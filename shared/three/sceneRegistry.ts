@@ -1,5 +1,5 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
-import type { SceneProps } from './scenes/kit';
+import type { SceneProps } from '@archwalk/react/three';
 
 /**
  * Hand-placed 3D models, one file per system in content/scenes/, named after
@@ -13,3 +13,6 @@ export const SCENES: Record<string, LazyExoticComponent<ComponentType<SceneProps
 );
 
 export const hasScene = (id: string): boolean => id in SCENES;
+
+/** The hand-made scene for a system, or undefined (Model3D then builds one from the spec). */
+export const sceneFor = (id: string) => SCENES[id];

@@ -1,10 +1,9 @@
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ArchitectureSpec, CaseStudy, Link as ContentLink, Metric, MetricKind, Source } from '../../../shared/content';
 import { useDiagramSelection } from '@archwalk/react';
 import { usePrefersReducedMotion } from '../../../shared/hooks/usePrefersReducedMotion';
-import { SCENES } from '../../../shared/three/sceneRegistry';
-import { SceneErrorBoundary, sceneUnavailableReason } from '../../../shared/three/guards';
-import type { AtlasTheme } from '../../../shared/three/scenes/kit';
+import { Model3D, type SceneTheme } from '@archwalk/react/three';
+import { sceneFor } from '../../../shared/three/sceneRegistry';
 import { KIND_LABEL } from 'archwalk';
 import { BlueprintDrawing, FlowStepper, type DrawnDimension, type StepRef } from './Drawing';
 import { Icon } from './Icon';
@@ -126,38 +125,27 @@ export function DimensionSchedule({
   );
 }
 
-function Model({ spec, theme, step }: { spec: ArchitectureSpec; theme: AtlasTheme; step: StepRef | null }) {
-  const reduced = usePrefersReducedMotion();
-  const [failed, setFailed] = useState(false);
-  const [reason] = useState(sceneUnavailableReason);
-  const Scene = SCENES[spec.id];
+function Model({ spec, theme, step }: { spec: ArchitectureSpec; theme: SceneTheme; step: StepRef | null }) {
   const flow = step ? spec.flows[step.flow] : null;
   const s = flow && step ? flow.steps[step.step] : null;
-
-  if (!Scene || reason || failed) {
-    return (
-      <p className="a-model-note">
-        {failed ? 'The 3D model stopped working in this browser.' : (reason ?? 'There is no 3D model for this system.')} The drawing shows the
-        same system, and the flows below step through it in text.
-      </p>
-    );
-  }
   return (
-    <div className="a-model">
-      <SceneErrorBoundary onError={() => setFailed(true)}>
-        <Suspense fallback={<p className="a-model-note">Loading the 3D model.</p>}>
-          <Scene
-            theme={theme}
-            litNodes={new Set(s?.nodes ?? [])}
-            litEdges={new Set(s?.edges ?? [])}
-            flowId={flow?.id ?? null}
-            stepId={s?.id ?? null}
-            reducedMotion={reduced}
-          />
-        </Suspense>
-      </SceneErrorBoundary>
+    <Model3D
+      spec={spec}
+      scene={sceneFor(spec.id)}
+      theme={theme}
+      lit={s ?? undefined}
+      flowId={flow?.id ?? null}
+      stepId={s?.id ?? null}
+      className="a-model"
+      loading={<p className="a-model-note">Loading the 3D model.</p>}
+      fallback={(message) => (
+        <p className="a-model-note">
+          {message} The drawing shows the same system, and the flows below step through it in text.
+        </p>
+      )}
+    >
       <span className="a-model-hint a-label">Drag to turn. Use the flows below to step through.</span>
-    </div>
+    </Model3D>
   );
 }
 
@@ -171,7 +159,7 @@ export function SystemSheet({
   study: CaseStudy;
   spec: ArchitectureSpec;
   no: string;
-  theme: AtlasTheme;
+  theme: SceneTheme;
   sources: Record<string, Source>;
 }) {
   const selection = useDiagramSelection(spec);
@@ -208,7 +196,6 @@ export function SystemSheet({
   };
   const nodeById = new Map(spec.nodes.map((n) => [n.id, n]));
   const sorted = [...spec.nodes].sort((a, b) => a.tier - b.tier || a.lane - b.lane);
-  const has3d = Boolean(SCENES[spec.id]);
   const { dims, keys } = drawnDimensions(study.outcomes);
   const sourceNames = study.sources
     .map((id) => sources[id])
@@ -271,18 +258,16 @@ export function SystemSheet({
         <div className="a-system-drawing" ref={drawingRef}>
           <div className="a-toolbar">
             <span className="a-toolbar-label a-label">{spec.title.split(':')[1]?.trim().toUpperCase() ?? 'ARCHITECTURE'}</span>
-            {has3d && (
-              <span className="a-seg" role="group" aria-label={`${study.title} view`}>
-                <button type="button" className="a-btn" aria-pressed={view === 'drawing'} onClick={() => setView('drawing')}>
-                  <Icon name="drawing" />
-                  Drawing
-                </button>
-                <button type="button" className="a-btn" aria-pressed={view === 'model'} onClick={() => setView('model')}>
-                  <Icon name="cube" />
-                  3D model
-                </button>
-              </span>
-            )}
+            <span className="a-seg" role="group" aria-label={`${study.title} view`}>
+              <button type="button" className="a-btn" aria-pressed={view === 'drawing'} onClick={() => setView('drawing')}>
+                <Icon name="drawing" />
+                Drawing
+              </button>
+              <button type="button" className="a-btn" aria-pressed={view === 'model'} onClick={() => setView('model')}>
+                <Icon name="cube" />
+                3D model
+              </button>
+            </span>
           </div>
           {view === 'model' ? (
             <Model spec={spec} theme={theme} step={step} />

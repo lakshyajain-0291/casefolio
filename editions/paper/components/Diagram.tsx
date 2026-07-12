@@ -1,14 +1,8 @@
-import { Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArchitectureFigure as Figure, type DiagramSelection } from '@archwalk/react';
 import type { ArchitectureSpec, FlowStep } from '../../../shared/content';
-import { usePrefersReducedMotion } from '../../../shared/hooks/usePrefersReducedMotion';
-import { SCENES, hasScene } from '../../../shared/three/sceneRegistry';
-import { SceneErrorBoundary, sceneUnavailableReason } from '../../../shared/three/guards';
-import type { SceneTheme } from '../../../shared/three/scenes/kit';
-
-/** Each model is its own chunk with three.js, fetched only when a reader opens it. */
-
-export const hasModel = (id: string) => hasScene(id);
+import { Model3D, type SceneTheme } from '@archwalk/react/three';
+import { sceneFor } from '../../../shared/three/sceneRegistry';
 
 export interface Lit {
   nodes: Set<string>;
@@ -84,36 +78,23 @@ function themeForScene(): SceneTheme {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'paper-dark' : 'paper';
 }
 
+/** The system's hand-made scene, or one built from the spec; three.js loads only when it opens. */
 function Model({ spec, step }: { spec: ArchitectureSpec; step: { flowId: string; step: FlowStep } | null }) {
-  const reduced = usePrefersReducedMotion();
-  const [failed, setFailed] = useState(false);
-  const [reason] = useState(sceneUnavailableReason);
   const [theme] = useState(themeForScene);
-  const Scene = SCENES[spec.id];
-  if (!Scene || reason || failed) {
-    return (
-      <p className="p-note p-model-note">
-        {failed ? 'The 3D model stopped working in this browser.' : (reason ?? 'There is no 3D model for this system.')} The drawing shows the same
-        system.
-      </p>
-    );
-  }
   return (
-    <div className="p-model">
-      <SceneErrorBoundary onError={() => setFailed(true)}>
-        <Suspense fallback={<p className="p-note p-model-note">Loading the 3D model.</p>}>
-          <Scene
-            theme={theme}
-            litNodes={new Set(step?.step.nodes ?? [])}
-            litEdges={new Set(step?.step.edges ?? [])}
-            flowId={step?.flowId ?? null}
-            stepId={step?.step.id ?? null}
-            reducedMotion={reduced}
-          />
-        </Suspense>
-      </SceneErrorBoundary>
+    <Model3D
+      spec={spec}
+      scene={sceneFor(spec.id)}
+      theme={theme}
+      lit={step?.step}
+      flowId={step?.flowId ?? null}
+      stepId={step?.step.id ?? null}
+      className="p-model"
+      loading={<p className="p-note p-model-note">Loading the 3D model.</p>}
+      fallback={(message) => <p className="p-note p-model-note">{message} The drawing shows the same system.</p>}
+    >
       <span className="p-model-hint">Drag to turn the model.</span>
-    </div>
+    </Model3D>
   );
 }
 
@@ -149,18 +130,16 @@ export function FlowWalkthrough({ spec, figure, selection }: { spec: Architectur
     <div className="p-walk p-wide">
       <div className="p-walk-figure">
         <figure className="p-figure" aria-labelledby={`wf-${spec.id}`}>
-          {hasModel(spec.id) && (
-            <div className="p-view-row">
-              <span className="p-view" role="group" aria-label="Figure view">
-                <button type="button" aria-pressed={view === 'drawing'} onClick={() => setView('drawing')}>
-                  Drawing
-                </button>
-                <button type="button" aria-pressed={view === 'model'} onClick={() => setView('model')}>
-                  3D model
-                </button>
-              </span>
-            </div>
-          )}
+          <div className="p-view-row">
+            <span className="p-view" role="group" aria-label="Figure view">
+              <button type="button" aria-pressed={view === 'drawing'} onClick={() => setView('drawing')}>
+                Drawing
+              </button>
+              <button type="button" aria-pressed={view === 'model'} onClick={() => setView('model')}>
+                3D model
+              </button>
+            </span>
+          </div>
           {view === 'model' ? (
             <Model spec={spec} step={step && flow ? { flowId: flow.id, step } : null} />
           ) : (

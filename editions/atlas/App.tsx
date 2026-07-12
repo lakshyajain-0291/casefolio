@@ -6,7 +6,7 @@ import { Icon } from './components/Icon';
 import { CodeSheet, EducationSheet, ExperienceSchedule, ProjectSchedule, RecognitionSheet, SupportingDetails } from './components/Records';
 import { Sheet } from './components/Sheet';
 import { SystemSheet } from './components/SystemSheet';
-import type { AtlasTheme } from '../../shared/three/scenes/kit';
+import type { SceneTheme } from '@archwalk/react/three';
 
 const THEME_KEY = 'atlas-theme';
 
@@ -18,7 +18,7 @@ try {
   /* storage unavailable */
 }
 
-function readTheme(): AtlasTheme {
+function readTheme(): SceneTheme {
   try {
     return localStorage.getItem(THEME_KEY) === 'white' ? 'white' : 'blue';
   } catch {
@@ -27,7 +27,7 @@ function readTheme(): AtlasTheme {
 }
 
 function useTheme() {
-  const [theme, setTheme] = useState<AtlasTheme>(readTheme);
+  const [theme, setTheme] = useState<SceneTheme>(readTheme);
   useLayoutEffect(() => {
     const root = document.documentElement;
     if (theme === 'white') root.setAttribute('data-theme', 'white');
@@ -48,7 +48,7 @@ interface Planned extends RegisterEntry {
 
 const no = (n: number) => `A-${String(n).padStart(2, '0')}`;
 
-function plan(content: PortfolioContent, theme: AtlasTheme): Planned[] {
+function plan(content: PortfolioContent, theme: SceneTheme): Planned[] {
   const out: Planned[] = [];
   const push = (e: Omit<Planned, 'no'>) => out.push({ ...e, no: no(out.length + 1) });
   const sources = content.sources;

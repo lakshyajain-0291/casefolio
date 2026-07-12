@@ -15,10 +15,10 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [react(), contentPlugin(__dirname, contentDir)],
     resolve: {
-      alias: {
+      alias: [
         // The content directory: content/, or content/<VITE_CONTENT> (e.g. the demo persona).
-        "@content": path.resolve(__dirname, "content", contentDir),
-      },
+        { find: "@content", replacement: path.resolve(__dirname, "content", contentDir) },
+      ],
       dedupe: ["react", "react-dom"],
     },
   };

@@ -21,7 +21,12 @@ const ENTRIES = {
 };
 // Every 3D scene in the content directory must stay lazy.
 const SCENE_DIR = 'content/scenes';
-const LAZY_3D = existsSync(SCENE_DIR) ? readdirSync(SCENE_DIR).filter((f) => f.endsWith('.tsx')).map((f) => `${SCENE_DIR}/${f}`) : [];
+// So must the scene @archwalk/react builds from a spec when there is no hand-made one.
+const AUTO_SCENE = '../../packages/react/src/three/AutoScene.tsx';
+const LAZY_3D = [
+  ...(existsSync(SCENE_DIR) ? readdirSync(SCENE_DIR).filter((f) => f.endsWith('.tsx')).map((f) => `${SCENE_DIR}/${f}`) : []),
+  AUTO_SCENE,
+];
 
 const out = mkdtempSync(join(tmpdir(), 'bundle-check-'));
 execFileSync('npx', ['vite', 'build', '--manifest', '--sourcemap', 'hidden', '--outDir', out, '--emptyOutDir'], { stdio: 'ignore' });
