@@ -21,9 +21,12 @@ export function DiagramSvg({
   stepNumber,
   markers = true,
   preferWide = false,
+  description,
 }: {
   spec: ArchitectureSpec;
   lit: Lit;
+  /** Text alternative beyond the title; '' when the figure's caption already says it. */
+  description?: string;
   /** Numbered connection markers. Off for the plain drawing on the home page. */
   markers?: boolean;
   /** For a figure in a side column: keep tiers as columns and scale the drawing to fit. */
@@ -47,6 +50,7 @@ export function DiagramSvg({
       stepNumber={stepNumber}
       markers={markers}
       preferWide={preferWide}
+      description={description}
       className="p-diagram"
       frameClassName="p-figure-frame"
       label={`${spec.title}. ${spec.nodes.length} components and ${spec.edges.length} connections, listed in the text.`}
@@ -151,6 +155,7 @@ export function FlowWalkthrough({ spec, figure, selection }: { spec: Architectur
               stepNumber={step ? (stepIndex ?? 0) + 1 : undefined}
               markers={Boolean(step)}
               preferWide
+              description=""
             />
           )}
           <figcaption className="p-figcaption" id={`wf-${spec.id}`}>

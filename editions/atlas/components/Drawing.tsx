@@ -194,6 +194,7 @@ export function BlueprintDrawing({
       className="a-diagram"
       frameRef={seen.ref}
       label={`${spec.title}. ${spec.nodes.length} components and ${spec.edges.length} connections, listed below the drawing.`}
+      description=""
       svgProps={{ 'data-drawn': seen.seen || reduced }}
       // Room below the last row for dimension lines.
       extraHeight={dims.length ? 24 : 0}
