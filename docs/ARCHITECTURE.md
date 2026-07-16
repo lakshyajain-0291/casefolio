@@ -25,9 +25,12 @@ flowchart LR
     end
     subgraph Shared["shared/"]
         provider["content/ContentProvider<br/>fetch + buildContent"]
-        engine["content/diagram<br/>layout, selection, flow player"]
         registry3d["three/sceneRegistry<br/>lazy SCENES"]
         github["github/githubDataset"]
+    end
+    subgraph Packages["packages/ (workspace)"]
+        engine["archwalk<br/>layout, validation, flow player, SVG"]
+        react["@archwalk/react<br/>figure, flows, Model3D"]
     end
     boot["src/main.tsx"]
     editions["editions/index.ts<br/>EDITIONS"]
@@ -39,7 +42,7 @@ flowchart LR
     scenes --> registry3d
     boot --> editions --> apps
     provider --> apps
-    engine --> apps
+    engine --> react --> apps
     registry3d --> apps
 ```
 
@@ -53,7 +56,7 @@ flowchart LR
 | [`shared/content/ContentProvider.tsx`](../shared/content/ContentProvider.tsx) | fetches the JSON once and shares the result; `useContent` reads it |
 | [`packages/core`](../../../packages/core) (`archwalk`) | the diagram engine: spec types, `layoutDiagram`, `validateSpec`, `FlowPlayer` |
 | [`packages/react`](../../../packages/react) (`@archwalk/react`) | `ArchitectureFigure`, `FlowWalkthrough`, `FlowStepper` and the hooks (`useDiagramSelection`, `useFlowPlayer`) |
-| [`shared/three/`](../shared/three) | the scene kit, the lazy scene registry and the WebGL guards |
+| [`shared/three/sceneRegistry.ts`](../shared/three/sceneRegistry.ts) | the lazy registry of hand-made scenes in `content/scenes/` |
 | [`editions/index.ts`](../editions/index.ts) | the edition registry: id, aliases, name, loader, fonts |
 | [`src/main.tsx`](../src/main.tsx) | picks the edition, preloads its fonts and mounts it |
 
@@ -184,11 +187,14 @@ scroll through the steps.
 
 ### 3D models
 
-A system can also have a three.js model in `content/scenes/<diagram id>.tsx`. `sceneRegistry.ts` wraps each one
-in `React.lazy`, so three.js is downloaded only when someone opens a model;
-[`scripts/qa/check-bundle.mjs`](../scripts/qa/check-bundle.mjs) fails the build check if three.js reaches an
-initial bundle. `sceneUnavailableReason` skips WebGL on browsers that cannot draw it or on devices that save
-data, and `SceneErrorBoundary` keeps a failing scene from taking the page down.
+Every system has a 3D view, drawn by `Model3D` from `@archwalk/react/three`. A hand-made scene in
+`content/scenes/<diagram id>.tsx` (built from `@archwalk/react/three/kit`) is used when there is one;
+`sceneRegistry.ts` wraps each in `React.lazy`. Otherwise the package's auto scene builds a model from the spec:
+tiers along x, lanes along z, a shape per node kind, links on the floor and pulses along the current step.
+Either way three.js downloads only when someone opens the model, and
+[`scripts/qa/check-bundle.mjs`](../scripts/qa/check-bundle.mjs) fails if it reaches an initial bundle.
+`Model3D` skips WebGL on browsers that cannot draw it or on devices that save data, and keeps a failing scene
+from taking the page down.
 
 ## Content rules the code enforces
 
@@ -211,16 +217,19 @@ data, and `SceneErrorBoundary` keeps a failing scene from taking the page down.
 
 - `pnpm typecheck`: strict TypeScript over `shared/`, `editions/`, `content/`, `src/` and `tests/`.
 - `pnpm test`: renders every edition from the registry with the demo persona in jsdom (WebGL stubbed) and waits
-  for content that only the JSON holds.
+  for content that only the JSON holds, and snapshots the layout of the owner's diagrams at three widths.
+- The packages have their own tests (`pnpm -r test` at the root), and the playground runs axe-core on a page
+  that draws the demo spec every way the packages can.
 - `node scripts/qa/check-bundle.mjs`: three.js and other heavy code stay out of the Paper's and Blueprint's
   initial bundles.
-- CI (`.github/workflows/ci.yml`) runs all of these, the build and the demo-persona build.
+- CI (`.github/workflows/ci.yml`) runs all of these, the builds, the demo-persona build, the package size
+  budgets, publint and arethetypeswrong.
 
 ## Extending
 
 - **Content:** edit `content/portfolio.json`; add a system diagram as `content/diagrams/<name>.ts` exporting an
   `ArchitectureSpec`, and point a project's `diagram` field at its id.
-- **A 3D model:** add `content/scenes/<diagram id>.tsx` with a default-exported scene built from
-  `shared/three/scenes/kit.tsx`.
+- **A 3D model:** nothing is needed: the auto scene draws one. For a hand-made one, add
+  `content/scenes/<diagram id>.tsx` with a default-exported scene built from `@archwalk/react/three/kit`.
 - **An edition:** add a folder under `editions/` whose `App` wraps itself in `ContentProvider`, then add an entry
   to `EDITIONS`. The smoke test picks it up automatically.
