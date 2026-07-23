@@ -188,6 +188,10 @@ export interface PortfolioJson {
   leadership: JsonLeadership[];
   skills: JsonSkills;
   sources: Record<string, JsonSource>;
+  /**
+   * GitHub numbers. Usually generated: scripts/sync-github.mjs writes content/github.json and the build
+   * merges it in, under anything written here. Optional in the file; always present once loaded.
+   */
   github: JsonGitHub;
   meta?: JsonMeta;
 }

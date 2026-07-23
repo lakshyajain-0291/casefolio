@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { HtmlTagDescriptor, Plugin } from 'vite';
+import { mergeContentFiles } from '../shared/content/mergeGithub';
 
 const PROFILE_ID = 'virtual:casefolio-profile';
 
@@ -13,7 +14,9 @@ interface ContentForHead {
  * Personal content lives in content/ (or content/<VITE_CONTENT>, for example
  * the demo persona). This plugin:
  * - serves /data/portfolio.json from it in development and writes it into the
- *   build, so the site's runtime fetch is unchanged;
+ *   build, so the site's runtime fetch is unchanged. When github.json (from
+ *   scripts/sync-github.mjs) sits next to it, it is merged in first, under
+ *   anything written by hand in portfolio.json's `github` block;
  * - provides `virtual:casefolio-profile`, the few profile fields painted
  *   before the JSON arrives;
  * - writes the <title>, description and link-preview tags into index.html.
@@ -21,9 +24,15 @@ interface ContentForHead {
 export function contentPlugin(root: string, which: string | undefined): Plugin {
   const dir = path.resolve(root, 'content', which && which !== 'default' ? which : '.');
   const file = path.join(dir, 'portfolio.json');
+  const githubFile = path.join(dir, 'github.json');
   const read = () => {
     if (!fs.existsSync(file)) throw new Error(`content: ${path.relative(root, file)} not found`);
-    return fs.readFileSync(file, 'utf8');
+    const synced = fs.existsSync(githubFile) ? fs.readFileSync(githubFile, 'utf8') : null;
+    try {
+      return mergeContentFiles(fs.readFileSync(file, 'utf8'), synced);
+    } catch (e) {
+      throw new Error(`content: could not read ${path.relative(root, synced ? githubFile : file)}: ${(e as Error).message}`);
+    }
   };
   const content = (): ContentForHead => JSON.parse(read());
 
@@ -77,7 +86,7 @@ export function contentPlugin(root: string, which: string | undefined): Plugin {
       return tags;
     },
     configureServer(server) {
-      server.watcher.add(file);
+      server.watcher.add([file, githubFile]);
       server.middlewares.use('/data/portfolio.json', (_req, res) => {
         res.setHeader('Content-Type', 'application/json');
         res.setHeader('Cache-Control', 'no-cache');
