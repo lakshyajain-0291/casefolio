@@ -200,7 +200,7 @@ from taking the page down.
 
 - Every metric names its `kind` (measured, target, projected, self-reported, count) and a `source` id.
 - Anything marked `"verified": false` shows in development and is hidden in production (`buildContent`).
-- The GitHub numbers are a snapshot inside `portfolio.json`; `githubDataset.ts` normalises it and never fetches.
+- The GitHub numbers come from `content/github.json` (written weekly by `scripts/sync-github.mjs` in the `sync-github` workflow), merged at build time under the hand-written `github` block of `portfolio.json` (`shared/content/mergeGithub.ts`, called by `build/content-plugin.ts`). `githubDataset.ts` normalises the result; nothing fetches at runtime.
 
 ## Design decisions
 
