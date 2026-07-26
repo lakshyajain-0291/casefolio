@@ -1,4 +1,5 @@
 {
+  "$schema": "../../schema/portfolio.schema.json",
   "schemaVersion": 2,
   "updated": "2026-12-01",
   "profile": {

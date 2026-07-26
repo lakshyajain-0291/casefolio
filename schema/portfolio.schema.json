@@ -1,0 +1,688 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "type": "number",
+      "const": 2
+    },
+    "updated": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Date of the last content review, YYYY-MM-DD."
+    },
+    "profile": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "institution": {
+          "type": "string"
+        },
+        "graduationYear": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "location": {
+          "type": "string"
+        },
+        "about": {
+          "type": "string",
+          "description": "First-person introduction, shown near the top of every edition."
+        },
+        "summary": {
+          "type": "string",
+          "description": "One-sentence third-person summary, used in metadata and short spots."
+        },
+        "availability": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "collegeEmail": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "resume": {
+          "type": "string",
+          "description": "Path or URL of the resume; empty for none."
+        },
+        "links": {
+          "type": "object",
+          "properties": {
+            "github": {
+              "type": "string"
+            },
+            "linkedin": {
+              "type": "string"
+            },
+            "website": {
+              "type": "string"
+            },
+            "codeforces": {
+              "type": "string"
+            }
+          }
+        },
+        "contactForm": {
+          "description": "Optional Google Form behind the contact form; without it the form is hidden.",
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "nameField": {
+              "type": "string"
+            },
+            "emailField": {
+              "type": "string"
+            },
+            "messageField": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "url",
+            "nameField",
+            "emailField",
+            "messageField"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "role",
+        "institution",
+        "graduationYear",
+        "location",
+        "about",
+        "summary",
+        "availability",
+        "email",
+        "resume",
+        "links"
+      ]
+    },
+    "experience": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "org": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string",
+            "description": "e.g. \"May 2026\"."
+          },
+          "end": {
+            "type": "string",
+            "description": "e.g. \"Jul 2026\" or \"Present\"."
+          },
+          "location": {
+            "type": "string"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "repo",
+                    "demo",
+                    "website",
+                    "store",
+                    "report",
+                    "resume",
+                    "profile"
+                  ]
+                },
+                "status": {
+                  "description": "Last result of a link check.",
+                  "type": "string",
+                  "enum": [
+                    "live",
+                    "offline",
+                    "unchecked"
+                  ]
+                },
+                "checkedAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "url",
+                "kind"
+              ]
+            }
+          }
+        },
+        "required": [
+          "org",
+          "title",
+          "start",
+          "end",
+          "points",
+          "links"
+        ]
+      }
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "system",
+              "supporting",
+              "other"
+            ],
+            "description": "system: case study with an architecture diagram; supporting: case study without one; other: listed under Other projects."
+          },
+          "summary": {
+            "type": "string",
+            "description": "One line: what it is."
+          },
+          "description": {
+            "type": "string",
+            "description": "A short paragraph for project lists in the older editions."
+          },
+          "role": {
+            "type": "string"
+          },
+          "context": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string"
+          },
+          "stack": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "repo": {
+            "type": "string",
+            "description": "owner/repo on GitHub, used to attach live repository facts."
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "repo",
+                    "demo",
+                    "website",
+                    "store",
+                    "report",
+                    "resume",
+                    "profile"
+                  ]
+                },
+                "status": {
+                  "description": "Last result of a link check.",
+                  "type": "string",
+                  "enum": [
+                    "live",
+                    "offline",
+                    "unchecked"
+                  ]
+                },
+                "checkedAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "url",
+                "kind"
+              ]
+            }
+          },
+          "status": {
+            "type": "string",
+            "const": "offline"
+          },
+          "featured": {
+            "description": "Shown in lists when true.",
+            "type": "boolean"
+          },
+          "tagline": {
+            "type": "string",
+            "description": "One line for the home-page index; falls back to the summary's first sentence."
+          },
+          "problem": {
+            "type": "string"
+          },
+          "approach": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Unique id, used to mark the metric unverified."
+                },
+                "value": {
+                  "type": "string",
+                  "description": "As printed, e.g. \"40\" or \"<5\"."
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "measured",
+                    "target",
+                    "projected",
+                    "self-reported",
+                    "count"
+                  ],
+                  "description": "What sort of number this is; every edition prints it."
+                },
+                "method": {
+                  "type": "string",
+                  "description": "How it was measured."
+                },
+                "source": {
+                  "type": "string",
+                  "description": "An id in `sources`."
+                },
+                "verified": {
+                  "description": "false: shown in development, hidden in production until checked.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "value",
+                "label",
+                "kind",
+                "source"
+              ]
+            }
+          },
+          "diagram": {
+            "type": "string",
+            "description": "Id of a diagram spec in content/diagrams/."
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "verified": {
+            "description": "false: shown in development, hidden in production until checked.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "tier",
+          "summary",
+          "description",
+          "stack",
+          "links"
+        ]
+      }
+    },
+    "education": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "institution": {
+            "type": "string"
+          },
+          "degree": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string"
+          },
+          "grade": {
+            "type": "string"
+          },
+          "rank": {
+            "type": "string",
+            "description": "Rank within the department, as the owner reports it."
+          },
+          "courses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "grade": {
+                  "type": "string"
+                },
+                "semester": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name"
+              ]
+            }
+          }
+        },
+        "required": [
+          "institution",
+          "degree",
+          "period",
+          "courses"
+        ]
+      }
+    },
+    "recognition": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "leadership": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string"
+          },
+          "org": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "org",
+          "period"
+        ]
+      }
+    },
+    "skills": {
+      "type": "object",
+      "properties": {
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "items"
+            ]
+          }
+        },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "area": {
+                "type": "string"
+              },
+              "evidence": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "area",
+              "evidence"
+            ]
+          },
+          "description": "Skills with the work they were used in."
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "icon": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "description": "Flat tool list with optional icon URLs (older editions)."
+        }
+      },
+      "required": [
+        "groups",
+        "highlights",
+        "tools"
+      ]
+    },
+    "sources": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "resume",
+              "cv",
+              "readme",
+              "report",
+              "code",
+              "repo-doc",
+              "github-api",
+              "owner",
+              "paper"
+            ]
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "kind"
+        ]
+      },
+      "description": "Everything a metric can cite, by id."
+    },
+    "github": {
+      "type": "object",
+      "properties": {
+        "stats": {
+          "type": "object",
+          "properties": {
+            "totalPublicRepos": {
+              "type": "number"
+            },
+            "totalStars": {
+              "type": "number"
+            },
+            "totalForks": {
+              "type": "number"
+            },
+            "totalCommits": {
+              "type": [
+                "number",
+                "string"
+              ]
+            },
+            "totalContributions": {
+              "type": "number"
+            },
+            "contributionsAsOf": {
+              "type": "string"
+            },
+            "contributionsSince": {
+              "type": "number"
+            },
+            "featuredRepos": {
+              "type": "number"
+            }
+          }
+        },
+        "user": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        "repositories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "languageStats": {},
+        "contributions": {
+          "type": "array",
+          "items": {}
+        },
+        "recentActivity": {
+          "type": "array",
+          "items": {}
+        }
+      },
+      "required": [
+        "stats",
+        "repositories"
+      ],
+      "description": "GitHub numbers. Usually generated into content/github.json by scripts/sync-github.mjs; anything written here wins."
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Page title (default: \"<name>: <role>\")."
+        },
+        "description": {
+          "type": "string",
+          "description": "Search description (default: profile.summary)."
+        },
+        "socialDescription": {
+          "type": "string",
+          "description": "Description for link previews (default: description)."
+        },
+        "url": {
+          "type": "string",
+          "description": "Canonical site URL; also og:url."
+        },
+        "image": {
+          "type": "string",
+          "description": "Absolute URL of the 1200x630 link-preview image."
+        },
+        "imageAlt": {
+          "type": "string"
+        }
+      },
+      "description": "Optional page metadata for the HTML <head>; every field has a fallback."
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "updated",
+    "profile",
+    "experience",
+    "projects",
+    "education",
+    "recognition",
+    "leadership",
+    "skills",
+    "sources"
+  ],
+  "title": "casefolio portfolio.json (schema version 2)"
+}
