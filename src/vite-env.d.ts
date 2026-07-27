@@ -10,5 +10,7 @@ declare module 'virtual:casefolio-profile' {
     readonly resumeUrl: string;
     /** meta.title, or "<name>: <role>" */
     readonly title: string;
+    /** True while the content is still the demo persona from content/example/. */
+    readonly isExample: boolean;
   };
 }

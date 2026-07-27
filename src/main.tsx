@@ -19,6 +19,9 @@ if ('serviceWorker' in navigator) {
     .catch(() => undefined);
 }
 
+// Development only: say so while the content is still the demo persona.
+if (import.meta.env.DEV) void import('./exampleBanner').then((m) => m.showExampleBanner())
+
 edition.load().then(({ default: App }) => {
   createRoot(document.getElementById('root')!).render(<App />)
 })
