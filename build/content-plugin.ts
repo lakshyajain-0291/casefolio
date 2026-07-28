@@ -19,25 +19,40 @@ interface ContentForHead {
  *   anything written by hand in portfolio.json's `github` block;
  * - provides `virtual:casefolio-profile`, the few profile fields painted
  *   before the JSON arrives;
- * - writes the <title>, description and link-preview tags into index.html.
+ * - writes the <title>, description and link-preview tags into index.html;
+ * - with no `profile.resume`, publishes content/resume.pdf (if present) as
+ *   resume.pdf. With neither, the editions show no resume link.
  */
 export function contentPlugin(root: string, which: string | undefined): Plugin {
   const dir = path.resolve(root, 'content', which && which !== 'default' ? which : '.');
   const file = path.join(dir, 'portfolio.json');
   const githubFile = path.join(dir, 'github.json');
+  const resumeFile = path.join(dir, 'resume.pdf');
+  let base = '/';
   const read = () => {
     if (!fs.existsSync(file)) throw new Error(`content: ${path.relative(root, file)} not found`);
     const synced = fs.existsSync(githubFile) ? fs.readFileSync(githubFile, 'utf8') : null;
+    let text: string;
     try {
-      return mergeContentFiles(fs.readFileSync(file, 'utf8'), synced);
+      text = mergeContentFiles(fs.readFileSync(file, 'utf8'), synced);
     } catch (e) {
       throw new Error(`content: could not read ${path.relative(root, synced ? githubFile : file)}: ${(e as Error).message}`);
     }
+    // No resume named in the profile: use content/resume.pdf if there is one, else show none.
+    const json = JSON.parse(text) as ContentForHead;
+    if (!json.profile.resume && fs.existsSync(resumeFile)) {
+      json.profile.resume = `${base}resume.pdf`;
+      return JSON.stringify(json, null, 2);
+    }
+    return text;
   };
   const content = (): ContentForHead => JSON.parse(read());
 
   return {
     name: 'casefolio-content',
+    configResolved(config) {
+      base = config.base;
+    },
     resolveId(id) {
       return id === PROFILE_ID ? '\0' + PROFILE_ID : undefined;
     },
@@ -45,6 +60,9 @@ export function contentPlugin(root: string, which: string | undefined): Plugin {
       if (id !== '\0' + PROFILE_ID) return undefined;
       this.addWatchFile(file);
       const { profile: p, meta } = content();
+      // Still the demo persona? (content/example/ ships with the template.) Drives the development banner.
+      const exampleFile = path.resolve(root, 'content', 'example', 'portfolio.json');
+      const exampleName = fs.existsSync(exampleFile) ? (JSON.parse(fs.readFileSync(exampleFile, 'utf8')) as ContentForHead).profile.name : null;
       const profile = {
         name: p.name,
         role: p.role,
@@ -52,6 +70,7 @@ export function contentPlugin(root: string, which: string | undefined): Plugin {
         graduationYear: p.graduationYear,
         resumeUrl: p.resume,
         title: meta?.title || `${p.name}: ${p.role}`,
+        isExample: p.name === exampleName,
       };
       return `export const PROFILE = ${JSON.stringify(profile)};`;
     },
@@ -86,7 +105,12 @@ export function contentPlugin(root: string, which: string | undefined): Plugin {
       return tags;
     },
     configureServer(server) {
-      server.watcher.add([file, githubFile]);
+      server.watcher.add([file, githubFile, resumeFile]);
+      server.middlewares.use('/resume.pdf', (_req, res, next) => {
+        if (!fs.existsSync(resumeFile)) return next();
+        res.setHeader('Content-Type', 'application/pdf');
+        res.end(fs.readFileSync(resumeFile));
+      });
       server.middlewares.use('/data/portfolio.json', (_req, res) => {
         res.setHeader('Content-Type', 'application/json');
         res.setHeader('Cache-Control', 'no-cache');
@@ -95,6 +119,7 @@ export function contentPlugin(root: string, which: string | undefined): Plugin {
     },
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: 'data/portfolio.json', source: read() });
+      if (fs.existsSync(resumeFile)) this.emitFile({ type: 'asset', fileName: 'resume.pdf', source: fs.readFileSync(resumeFile) });
     },
   };
 }

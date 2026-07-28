@@ -1,3 +1,4 @@
+import { PROFILE } from '../../../shared/content/curated/profile';
 import { useEffect, useState } from 'react';
 import { FileText, Menu, X } from 'lucide-react';
 import { useContent } from '../../../shared/content/ContentProvider';
@@ -17,7 +18,7 @@ const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { content } = useContent();
-  const resumeUrl = content?.profile.links.resume.url || '/resume/resume.pdf';
+  const resumeUrl = content?.profile.links.resume.url || PROFILE.resumeUrl;
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 10);
@@ -53,12 +54,14 @@ const Header = () => {
         </nav>
 
         <div className="flex items-center gap-2">
-          <a
-            href={resumeUrl}
-            className="inline-flex h-9 items-center gap-2 rounded-[3px] border border-darktech-border px-3 text-sm font-medium text-darktech-holo-cyan transition-colors hover:border-darktech-holo-cyan/60"
-          >
-            <FileText size={14} aria-hidden="true" /> Resume
-          </a>
+          {resumeUrl && (
+            <a
+              href={resumeUrl}
+              className="inline-flex h-9 items-center gap-2 rounded-[3px] border border-darktech-border px-3 text-sm font-medium text-darktech-holo-cyan transition-colors hover:border-darktech-holo-cyan/60"
+            >
+              <FileText size={14} aria-hidden="true" /> Resume
+            </a>
+          )}
           <button
             className="flex h-9 w-9 items-center justify-center rounded-[3px] border border-darktech-border text-darktech-text lg:hidden"
             onClick={() => setIsMobileMenuOpen((v) => !v)}

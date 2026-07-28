@@ -45,7 +45,7 @@ export function Palette({
     return [
       ...sections.map((s) => ({ id: `s-${s.id}`, label: s.title, group: 'Section', run: go(null, s.id) })),
       ...content.caseStudies.map((c) => ({ id: `c-${c.slug}`, label: c.title, group: 'Case study', run: go(c.slug) })),
-      { id: 'resume', label: 'Open the resume (PDF)', group: 'Action', run: () => window.open(links.resume.url, '_blank') },
+      ...(links.resume.url ? [{ id: 'resume', label: 'Open the resume (PDF)', group: 'Action', run: () => window.open(links.resume.url, '_blank') }] : []),
       {
         id: 'email',
         label: `Copy email: ${email}`,

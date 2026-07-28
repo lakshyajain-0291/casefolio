@@ -4,7 +4,6 @@ import React from 'react';
  * Terminal utility functions for formatting terminal output.
  */
 
-const DEFAULT_RESUME_PATH = '/resume/resume.pdf';
 
 /** Absolute URL for a site path, so it prints as a clickable link. */
 export function absoluteUrl(path: string): string {
@@ -12,9 +11,9 @@ export function absoluteUrl(path: string): string {
   return new URL(path, window.location.origin).href;
 }
 
-/** The resume URL from the content, falling back to the bundled PDF. */
+/** The resume URL from the content as an absolute URL, or '' when there is no resume. */
 export function resumeUrlOf(url: string | null | undefined): string {
-  return absoluteUrl(url || DEFAULT_RESUME_PATH);
+  return url ? absoluteUrl(url) : '';
 }
 
 /** Main site (Systems Paper edition). */

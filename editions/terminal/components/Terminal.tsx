@@ -337,11 +337,13 @@ const Terminal: React.FC = () => {
   };
 
   const openResume = () => {
+    if (!resumeUrl) return say('error', 'no resume on this site');
     window.open(resumeUrl, '_blank', 'noopener,noreferrer');
     say('success', `opening resume in a new tab → ${resumeUrl}`);
   };
 
   const downloadResume = () => {
+    if (!resumeUrl) return say('error', 'no resume on this site');
     const link = document.createElement('a');
     link.href = resumeUrl;
     link.download = resumeUrl.split('/').pop() || 'resume.pdf';

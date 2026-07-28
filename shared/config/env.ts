@@ -46,7 +46,7 @@ export const DEFAULT_SOCIAL = {
 export const DEFAULT_ASSETS = {
     AVATAR: import.meta.env.VITE_DEFAULT_AVATAR || '',
     PROJECT_IMAGE: import.meta.env.VITE_DEFAULT_PROJECT_IMAGE || '/assets/default-project.png',
-    RESUME_URL: import.meta.env.VITE_DEFAULT_RESUME_URL || '/resume/resume.pdf',
+    RESUME_URL: import.meta.env.VITE_DEFAULT_RESUME_URL || '',
 };
 
 // App Settings

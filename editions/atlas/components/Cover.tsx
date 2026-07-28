@@ -24,10 +24,12 @@ function TitleBlock({ content, sheets }: { content: PortfolioContent | null; she
       <span className="a-tb-label a-label">Status</span>
       <p className="a-tb-value">{p?.availability ?? '\u00a0'}</p>
       <div className="a-tb-actions">
-        <a className="a-btn a-btn-primary" href={links?.resume.url ?? PROFILE.resumeUrl}>
-          <Icon name="download" />
-          Resume (PDF)
-        </a>
+        {(links?.resume.url || PROFILE.resumeUrl) && (
+          <a className="a-btn a-btn-primary" href={links?.resume.url || PROFILE.resumeUrl}>
+            <Icon name="download" />
+            Resume (PDF)
+          </a>
+        )}
         {p?.email && (
           <a className="a-btn" href={`mailto:${p.email}`}>
             <Icon name="mail" />

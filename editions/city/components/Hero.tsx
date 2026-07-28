@@ -107,13 +107,15 @@ const Hero = () => {
           </p>
 
           <div data-hero-in className={`mt-8 flex flex-wrap items-center gap-3 ${a.justify}`}>
-            <a
-              href={resumeUrl}
-              className="inline-flex items-center gap-2.5 rounded-[3px] bg-darktech-neon-green px-6 py-3.5 font-semibold text-darktech-background transition-colors hover:bg-darktech-neon-green/90"
-            >
-              <FileText size={18} />
-              Resume (PDF)
-            </a>
+            {resumeUrl && (
+              <a
+                href={resumeUrl}
+                className="inline-flex items-center gap-2.5 rounded-[3px] bg-darktech-neon-green px-6 py-3.5 font-semibold text-darktech-background transition-colors hover:bg-darktech-neon-green/90"
+              >
+                <FileText size={18} />
+                Resume (PDF)
+              </a>
+            )}
             <a
               href="#projects"
               className="group inline-flex items-center gap-2.5 rounded-[3px] border border-darktech-border bg-darktech-background/40 px-6 py-3.5 font-medium backdrop-blur transition-colors hover:border-darktech-neon-green/60"

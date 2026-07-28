@@ -99,11 +99,13 @@ function TitleBlock({ content }: { content: PortfolioContent | null }) {
       </p>
       <p className="p-availability">{p?.availability ?? '\u00a0'}</p>
       <ul className="p-actions" aria-label="Contact and documents">
-        <li>
-          <a className="p-primary" href={links?.resume.url ?? PROFILE.resumeUrl}>
-            Resume (PDF)
-          </a>
-        </li>
+        {(links?.resume.url || PROFILE.resumeUrl) && (
+          <li>
+            <a className="p-primary" href={links?.resume.url || PROFILE.resumeUrl}>
+              Resume (PDF)
+            </a>
+          </li>
+        )}
         {p?.email && (
           <li>
             <a href={`mailto:${p.email}`}>{p.email}</a>
@@ -330,7 +332,7 @@ function Paper() {
               <button type="button" className="p-kbd-hint" onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))} aria-label="Open the command palette">
                 <kbd>⌘K</kbd>
               </button>
-              <a href={content?.profile.links.resume.url ?? PROFILE.resumeUrl}>Resume</a>
+              {(content?.profile.links.resume.url || PROFILE.resumeUrl) && <a href={content?.profile.links.resume.url || PROFILE.resumeUrl}>Resume</a>}
               {content?.profile.email && <a href={`mailto:${content.profile.email}`}>Email</a>}
             </span>
           </div>

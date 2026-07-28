@@ -97,11 +97,13 @@ const Hero = () => {
               </a>
             </li>
           ))}
-          <li className="ml-3">
-            <a href={resumeUrl} target="_blank" rel="noopener noreferrer" className="t2-link inline-flex min-h-11 items-center font-medium">
-              Résumé (PDF)
-            </a>
-          </li>
+          {resumeUrl && (
+            <li className="ml-3">
+              <a href={resumeUrl} target="_blank" rel="noopener noreferrer" className="t2-link inline-flex min-h-11 items-center font-medium">
+                Résumé (PDF)
+              </a>
+            </li>
+          )}
         </ul>
         <p className="t2-meta mt-2">{location}</p>
       </motion.div>
