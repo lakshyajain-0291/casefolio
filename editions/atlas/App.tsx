@@ -142,7 +142,7 @@ function Atlas() {
   const sheets = content ? plan(content, theme) : [];
   const current = useCurrentSheet(sheets.length);
   const currentSheet = sheets.find((s) => s.id === current);
-  const resume = content?.profile.links.resume.url ?? PROFILE.resumeUrl;
+  const resume = content?.profile.links.resume.url || PROFILE.resumeUrl;
 
   return (
     <>

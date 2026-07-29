@@ -3,7 +3,7 @@ import type { PortfolioJson } from './schema';
 const isV2 = (json: unknown): json is PortfolioJson =>
   Boolean(json && typeof json === 'object' && (json as { schemaVersion?: unknown }).schemaVersion === 2);
 
-const DATA_URL = '/data/portfolio.json';
+const DATA_URL = `${import.meta.env.BASE_URL}data/portfolio.json`;
 
 /** Fetches portfolio.json once. The file is the truth: no local fallback. */
 export async function loadPortfolioJson(signal?: AbortSignal): Promise<PortfolioJson> {

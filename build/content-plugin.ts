@@ -106,15 +106,22 @@ export function contentPlugin(root: string, which: string | undefined): Plugin {
     },
     configureServer(server) {
       server.watcher.add([file, githubFile, resumeFile]);
-      server.middlewares.use('/resume.pdf', (_req, res, next) => {
-        if (!fs.existsSync(resumeFile)) return next();
-        res.setHeader('Content-Type', 'application/pdf');
-        res.end(fs.readFileSync(resumeFile));
-      });
-      server.middlewares.use('/data/portfolio.json', (_req, res) => {
-        res.setHeader('Content-Type', 'application/json');
-        res.setHeader('Cache-Control', 'no-cache');
-        res.end(read());
+      // Matched with and without the base path, which these middlewares see unstripped.
+      const at = (url: string | undefined, file: string) => {
+        const p = (url ?? '').split('?')[0];
+        return p === `/${file}` || p === `${base}${file}`;
+      };
+      server.middlewares.use((req, res, next) => {
+        if (at(req.url, 'data/portfolio.json')) {
+          res.setHeader('Content-Type', 'application/json');
+          res.setHeader('Cache-Control', 'no-cache');
+          return res.end(read());
+        }
+        if (at(req.url, 'resume.pdf') && fs.existsSync(resumeFile)) {
+          res.setHeader('Content-Type', 'application/pdf');
+          return res.end(fs.readFileSync(resumeFile));
+        }
+        next();
       });
     },
     generateBundle() {

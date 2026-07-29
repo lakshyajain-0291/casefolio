@@ -360,7 +360,7 @@ const Terminal: React.FC = () => {
       return;
     }
     const link = document.createElement('a');
-    link.href = '/data/portfolio.json';
+    link.href = `${import.meta.env.BASE_URL}data/portfolio.json`;
     link.download = 'portfolio.json';
     document.body.appendChild(link);
     link.click();

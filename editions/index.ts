@@ -17,7 +17,10 @@ export interface Edition {
   heavy: boolean;
 }
 
-const CITY_FONTS = ['/fonts/t1/rajdhani-700-latin.woff2', '/fonts/t1/inter-latin-var.woff2'];
+/** Public files resolve under the deploy's base path ("/" or "/<repo>/" on GitHub Pages). */
+const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`;
+
+const CITY_FONTS = [asset('fonts/t1/rajdhani-700-latin.woff2'), asset('fonts/t1/inter-latin-var.woff2')];
 
 export const EDITIONS: readonly Edition[] = [
   { id: 'city-centred', aliases: ['0'], name: 'Repository City, centred', load: () => import('./city/App'), fonts: CITY_FONTS, heavy: true },
@@ -29,7 +32,7 @@ export const EDITIONS: readonly Edition[] = [
     aliases: ['blueprint'],
     name: 'Blueprint',
     load: () => import('./atlas/App'),
-    fonts: ['/fonts/atlas/archivo-normal.woff2', '/fonts/atlas/martian-mono-normal.woff2'],
+    fonts: [asset('fonts/atlas/archivo-normal.woff2'), asset('fonts/atlas/martian-mono-normal.woff2')],
     heavy: false,
   },
   {
@@ -37,7 +40,7 @@ export const EDITIONS: readonly Edition[] = [
     aliases: [],
     name: 'Systems Paper',
     load: () => import('./paper/App'),
-    fonts: ['/fonts/paper/source-serif-4-normal.woff2'],
+    fonts: [asset('fonts/paper/source-serif-4-normal.woff2')],
     heavy: false,
   },
 ];
