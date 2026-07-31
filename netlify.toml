@@ -1,0 +1,8 @@
+# Netlify: part of the casefolio template (this directory becomes the repository root).
+# Netlify installs dependencies with pnpm from pnpm-lock.yaml before running the command.
+[build]
+  command = "pnpm build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"

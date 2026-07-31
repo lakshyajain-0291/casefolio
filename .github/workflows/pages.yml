@@ -1,0 +1,68 @@
+name: pages
+
+# Publishes the site to GitHub Pages: Settings → Pages → Source: GitHub Actions.
+# Runs on every push to main and after each GitHub sync (pushes made by the sync
+# workflow do not start workflows on their own).
+#
+# Base path: "/" for <user>.github.io repositories or with a custom domain
+# (public/CNAME); otherwise "/<repository>/". Set the repository variable
+# BASE_PATH to override.
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: [sync-github]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Base path
+        id: base
+        env:
+          OVERRIDE: ${{ vars.BASE_PATH }}
+          REPO: ${{ github.event.repository.name }}
+        run: |
+          if [ -n "$OVERRIDE" ]; then base="$OVERRIDE"
+          elif [ -f public/CNAME ] || [[ "$REPO" == *.github.io ]]; then base="/"
+          else base="/$REPO/"
+          fi
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "Base path: $base"
+      # pnpm build validates content/ first.
+      - run: pnpm build --base "${{ steps.base.outputs.base }}"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

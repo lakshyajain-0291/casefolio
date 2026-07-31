@@ -1,0 +1,48 @@
+name: sync-github
+
+# Part of the casefolio template (this directory becomes the repository root).
+# Weekly: fetch the owner's public GitHub numbers into content/github.json and
+# commit the file if it changed. That push redeploys the site on Vercel or
+# Netlify. Pushes made with GITHUB_TOKEN do not start other workflows, so the
+# GitHub Pages workflow listens for this one finishing instead.
+#
+# Username: content/site.json github.username, else the repository variable
+# PORTFOLIO_GITHUB_USER, else the owner of this repository.
+on:
+  schedule:
+    - cron: '17 4 * * 1' # Mondays 04:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-github
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      # No install: the script has no dependencies. On any error it exits 1
+      # and leaves the last good file in place.
+      - run: node scripts/sync-github.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PORTFOLIO_GITHUB_USER: ${{ vars.PORTFOLIO_GITHUB_USER }}
+      - name: Commit if changed
+        run: |
+          if [ -z "$(git status --porcelain -- content/github.json)" ]; then
+            echo "No change."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add content/github.json
+          git commit -m 'chore(content): sync GitHub data'
+          git push
