@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import type { PortfolioContent } from '../../../shared/content';
 import { formatCompact } from '../../../shared/github/githubDataset';
 import type { Reference } from '../refs';
-import { Cite } from '../refs';
+import { Cite, useHasRef } from '../refs';
 import { LinkList } from './CaseStudy';
 
 export function Section({ id, number, title, children }: { id: string; number?: string; title: string; children: ReactNode }) {
@@ -23,12 +23,15 @@ export function Section({ id, number, title, children }: { id: string; number?: 
 const period = (p: { start: string; end: string }) => (p.start ? `${p.start} – ${p.end}` : '');
 
 export function Experience({ roles }: { roles: PortfolioContent['experience'] }) {
+  const fromResume = useHasRef('resume');
   return (
     <>
-      <p className="p-note">
-        Figures in this section are self-reported, computed and simulated on systems and taken from the one-page resume
-        <Cite ids={['resume']} />; costs marked projected are estimates, not measured savings.
-      </p>
+      {fromResume && (
+        <p className="p-note">
+          Figures in this section are self-reported, computed and simulated on systems and taken from the one-page resume
+          <Cite ids={['resume']} />; costs marked projected are estimates, not measured savings.
+        </p>
+      )}
       {roles.map((r) => (
         <div className="p-entry" key={`${r.org}-${r.title}`}>
           <div className="p-entry-head">
@@ -87,6 +90,7 @@ function OtherRow({ p }: { p: PortfolioContent['otherProjects'][number] }) {
 
 export function OtherProjects({ projects }: { projects: PortfolioContent['otherProjects'] }) {
   const rest = projects.slice(OTHER_SHOWN);
+  const fromResume = useHasRef('resume');
   return (
     <>
       <ul className="p-lines">
@@ -104,10 +108,12 @@ export function OtherProjects({ projects }: { projects: PortfolioContent['otherP
           </ul>
         </details>
       )}
-      <p className="p-note">
-        Figures are self-reported, from the resume
-        <Cite ids={['resume']} />.
-      </p>
+      {fromResume && (
+        <p className="p-note">
+          Figures are self-reported, from the resume
+          <Cite ids={['resume']} />.
+        </p>
+      )}
     </>
   );
 }
@@ -122,6 +128,7 @@ export function Recognition({ recognition }: { recognition: PortfolioContent['re
       <span className="p-mono p-note">{dashRange(l.period)}</span>
     </li>
   );
+  const fromResume = useHasRef('resume');
   return (
     <>
       <ul className="p-list">
@@ -148,10 +155,12 @@ export function Recognition({ recognition }: { recognition: PortfolioContent['re
           </ul>
         </details>
       )}
-      <p className="p-note">
-        As listed on the resume
-        <Cite ids={['resume']} />.
-      </p>
+      {fromResume && (
+        <p className="p-note">
+          As listed on the resume
+          <Cite ids={['resume']} />.
+        </p>
+      )}
     </>
   );
 }

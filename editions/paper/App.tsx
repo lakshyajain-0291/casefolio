@@ -360,7 +360,10 @@ function Paper() {
           )}
           {state.status === 'error' && (
             <div style={{ gridColumn: 1 }} role="alert">
-              <p className="p-loading">{state.message} The resume above has the full details.</p>
+              <p className="p-loading">
+                {state.message}
+                {PROFILE.resumeUrl && ' The resume above has the full details.'}
+              </p>
               <button type="button" className="p-segment" onClick={() => window.location.reload()}>
                 Try again
               </button>

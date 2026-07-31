@@ -157,10 +157,12 @@ function Atlas() {
           {currentSheet ? `${currentSheet.no}  ${currentSheet.title.toUpperCase()}` : 'A-00  DRAWING REGISTER'}
         </span>
         <span className="a-bar-actions">
-          <a className="a-btn a-btn-small a-btn-primary" href={resume}>
-            <Icon name="download" />
-            Resume
-          </a>
+          {resume && (
+            <a className="a-btn a-btn-small a-btn-primary" href={resume}>
+              <Icon name="download" />
+              Resume
+            </a>
+          )}
           {content?.profile.email && (
             <a className="a-btn a-btn-small a-bar-hide-sm" href={`mailto:${content.profile.email}`}>
               Email
@@ -193,7 +195,10 @@ function Atlas() {
           )}
           {state.status === 'error' && (
             <div className="a-state" role="alert">
-              <p>{state.message} The resume has the full details.</p>
+              <p>
+                {state.message}
+                {resume && ' The resume has the full details.'}
+              </p>
               <button type="button" className="a-btn" onClick={() => window.location.reload()}>
                 Try again
               </button>

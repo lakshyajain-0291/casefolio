@@ -27,6 +27,9 @@ export function RefsProvider({ refs, children }: { refs: Reference[]; children: 
   return <RefsContext.Provider value={new Map(refs.map((r) => [r.source.id, r]))}>{children}</RefsContext.Provider>;
 }
 
+/** Whether a source is in the reference list (so a note citing it has something to point at). */
+export const useHasRef = (id: string): boolean => useContext(RefsContext).has(id);
+
 /** [n] marker linking to the reference list, with a preview on hover and focus. */
 export function Cite({ ids }: { ids: string[] }) {
   const refs = useContext(RefsContext);
