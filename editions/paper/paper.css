@@ -118,7 +118,7 @@ html.paper { scrollbar-color: var(--p-rule-strong) transparent; }
 .p-topbar a { text-decoration: none; display: inline-block; padding-block: 0.2rem; }
 .p-runhead { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--p-ink-2); }
 .p-runhead .p-num { font-family: var(--p-mono); font-size: 0.86em; color: var(--p-ink-3); margin-right: 0.4rem; }
-.p-topbar-right { display: flex; gap: 1.1rem; flex: none; }
+.p-topbar-right { display: flex; gap: 1.1rem; flex: none; align-items: baseline; min-height: 1.8rem; }
 
 /* ── links ────────────────────────────────────────────────────────────── */
 .p-page a { color: var(--p-accent); text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; text-decoration-color: color-mix(in srgb, var(--p-accent) 45%, transparent); transition: text-decoration-color 160ms ease-out; }
@@ -130,7 +130,8 @@ html.paper { scrollbar-color: var(--p-rule-strong) transparent; }
 .p-author { margin: 0.85rem 0 0; font-size: 1.1875rem; line-height: 1.45; color: var(--p-ink-2); }
 .p-author strong { color: var(--p-ink); font-weight: 600; }
 .p-availability { margin: 1.1rem 0 0; max-width: 36rem; font-style: italic; color: var(--p-ink); }
-.p-actions { display: flex; flex-wrap: wrap; gap: 0.35rem 1.4rem; margin: 1.4rem 0 0; padding: 0; list-style: none; font-size: 1.0625rem; }
+.p-actions { display: flex; flex-wrap: wrap; gap: 0.35rem 1.4rem; margin: 1.4rem 0 0; padding: 0; list-style: none; font-size: 1.0625rem;; min-height: calc(1.62em + 0.6rem); }
+/* min-height: the email and profile links arrive with portfolio.json; keep their row so nothing below moves. */
 .p-actions a { display: inline-block; padding-block: 0.3rem; }
 .p-actions .p-primary { font-weight: 650; }
 .p-abstract { margin: 2.25rem 0 0; padding-top: 1.25rem; border-top: 1px solid var(--p-rule); }
