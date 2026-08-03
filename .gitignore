@@ -28,6 +28,7 @@ qa-output/
 /.impeccable.root-owned
 dist/
 dist-example/
+.lighthouseci/
 /.impeccable/review
 /.impeccable
 

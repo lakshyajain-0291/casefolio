@@ -1,0 +1,32 @@
+name: CI
+
+# Part of the casefolio template (this directory becomes the repository root).
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm validate
+      - run: pnpm schema --check
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build
+      - run: node scripts/qa/check-bundle.mjs
+      # Paper edition, Lighthouse desktop preset: LCP < 2.0 s, CLS < 0.05, JS < 150 kB (lighthouserc.json).
+      - run: npx --yes @lhci/cli@0.14.0 autorun
