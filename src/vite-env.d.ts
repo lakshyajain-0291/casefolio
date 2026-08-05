@@ -12,5 +12,7 @@ declare module 'virtual:casefolio-profile' {
     readonly title: string;
     /** True while the content is still the demo persona from content/example/. */
     readonly isExample: boolean;
+    /** The first education entry's degree, shortened ("B.Tech CSE"); '' if none. */
+    readonly degree: string;
   };
 }

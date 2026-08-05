@@ -7,6 +7,7 @@ const PROFILE_ID = 'virtual:casefolio-profile';
 
 interface ContentForHead {
   profile: { name: string; role: string; institution: string; graduationYear: number; resume: string; summary: string };
+  education?: { degree: string }[];
   meta?: { title?: string; description?: string; socialDescription?: string; url?: string; image?: string; imageAlt?: string };
 }
 
@@ -59,7 +60,7 @@ export function contentPlugin(root: string, which: string | undefined): Plugin {
     load(id) {
       if (id !== '\0' + PROFILE_ID) return undefined;
       this.addWatchFile(file);
-      const { profile: p, meta } = content();
+      const { profile: p, meta, education } = content();
       // Still the demo persona? (content/example/ ships with the template.) Drives the development banner.
       const exampleFile = path.resolve(root, 'content', 'example', 'portfolio.json');
       const exampleName = fs.existsSync(exampleFile) ? (JSON.parse(fs.readFileSync(exampleFile, 'utf8')) as ContentForHead).profile.name : null;
@@ -71,6 +72,8 @@ export function contentPlugin(root: string, which: string | undefined): Plugin {
         resumeUrl: p.resume,
         title: meta?.title || `${p.name}: ${p.role}`,
         isExample: p.name === exampleName,
+        // Short form for one-line spots: "B.Tech Computer Science and Engineering" -> "B.Tech CSE".
+        degree: (education?.[0]?.degree ?? '').replace('Computer Science and Engineering', 'CSE'),
       };
       return `export const PROFILE = ${JSON.stringify(profile)};`;
     },

@@ -45,7 +45,7 @@ const Hero = () => {
           {title}
         </motion.p>
         <motion.p variants={typeset} className="t2-serif mt-4 max-w-sm text-lg italic leading-snug text-muted-foreground">
-          {PROFILE.institution} · B.Tech CSE · Class of {PROFILE.graduationYear}
+          {[PROFILE.institution, PROFILE.degree, `Class of ${PROFILE.graduationYear}`].filter(Boolean).join(' · ')}
         </motion.p>
         {/* Always mounted with two lines reserved: the role arrives with the JSON and must not shift the page. */}
         <motion.p variants={typeset} className="t2-serif mt-1 min-h-[2lh] max-w-sm text-lg italic leading-snug text-muted-foreground">

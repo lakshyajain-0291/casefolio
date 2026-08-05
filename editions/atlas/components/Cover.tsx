@@ -19,7 +19,7 @@ function TitleBlock({ content, sheets }: { content: PortfolioContent | null; she
       <p className="a-tb-value a-tb-role">{p?.role ?? PROFILE.role}</p>
       <span className="a-tb-label a-label">School</span>
       <p className="a-tb-value">
-        {PROFILE.institution}, B.Tech CSE, class of {p?.graduationYear ?? PROFILE.graduationYear}
+        {[PROFILE.institution, PROFILE.degree, `class of ${p?.graduationYear ?? PROFILE.graduationYear}`].filter(Boolean).join(', ')}
       </p>
       <span className="a-tb-label a-label">Status</span>
       <p className="a-tb-value">{p?.availability ?? '\u00a0'}</p>
