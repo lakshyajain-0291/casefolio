@@ -694,7 +694,7 @@ const Terminal: React.FC = () => {
   const renderTry = () => (
     <pre className="terminal-line response">
       {'try: '}
-      {TRY_COMMANDS.map((cmd, i) => (
+      {TRY_COMMANDS.filter((cmd) => cmd !== 'resume' || resumeUrl).map((cmd, i) => (
         <React.Fragment key={cmd}>
           {i > 0 && ' · '}
           {cmdButton(cmd)}
@@ -807,7 +807,7 @@ const Terminal: React.FC = () => {
       </div>
 
       <nav className="terminal-chips" aria-label="Quick commands">
-        {CHIP_COMMANDS.map((cmd) => (
+        {CHIP_COMMANDS.filter((cmd) => cmd !== 'resume' || resumeUrl).map((cmd) => (
           <button key={cmd} type="button" className="terminal-chip" onClick={() => runFromClick(cmd)}>
             {cmd}
           </button>
