@@ -1,0 +1,14 @@
+name: Feature request
+description: An idea for the template
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like your portfolio to do?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Ideas
