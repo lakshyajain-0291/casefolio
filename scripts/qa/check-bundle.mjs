@@ -21,11 +21,13 @@ const ENTRIES = {
 };
 // Every 3D scene in the content directory must stay lazy.
 const SCENE_DIR = 'content/scenes';
-// So must the scene @archwalk/react builds from a spec when there is no hand-made one.
+// So must the scene @archwalk/react builds from a spec when there is no hand-made one. That check needs the
+// package's source (the workspace); from npm the scene is a chunk of the package, and the entry check above
+// still fails if three.js reaches a first load.
 const AUTO_SCENE = '../../packages/react/src/three/AutoScene.tsx';
 const LAZY_3D = [
   ...(existsSync(SCENE_DIR) ? readdirSync(SCENE_DIR).filter((f) => f.endsWith('.tsx')).map((f) => `${SCENE_DIR}/${f}`) : []),
-  AUTO_SCENE,
+  ...(existsSync(AUTO_SCENE) ? [AUTO_SCENE] : []),
 ];
 
 const out = mkdtempSync(join(tmpdir(), 'bundle-check-'));
