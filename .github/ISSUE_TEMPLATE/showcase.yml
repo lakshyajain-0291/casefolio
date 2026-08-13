@@ -1,0 +1,26 @@
+name: Built with casefolio
+description: Add your portfolio to SHOWCASE.md
+labels: [showcase]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Site URL
+    validations:
+      required: true
+  - type: input
+    id: edition
+    attributes:
+      label: Default edition
+      description: paper, atlas, city, editorial or terminal
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything you changed or added
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Consent
+      options:
+        - label: I am happy for this site to be listed in SHOWCASE.md.
+          required: true
