@@ -29,13 +29,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      # The template repository itself keeps the demo persona's numbers.
+      - name: Skip in the template repository
+        id: template
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "is=$(gh api "repos/$GITHUB_REPOSITORY" --jq .is_template)" >> "$GITHUB_OUTPUT"
       # No install: the script has no dependencies. On any error it exits 1
       # and leaves the last good file in place.
-      - run: node scripts/sync-github.mjs
+      - if: steps.template.outputs.is != 'true'
+        run: node scripts/sync-github.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PORTFOLIO_GITHUB_USER: ${{ vars.PORTFOLIO_GITHUB_USER }}
       - name: Commit if changed
+        if: steps.template.outputs.is != 'true'
         run: |
           if [ -z "$(git status --porcelain -- content/github.json)" ]; then
             echo "No change."
