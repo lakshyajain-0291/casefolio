@@ -18,8 +18,8 @@ contribution numbers current. The site is static: no backend, no database.
 1. Click **Use this template** on GitHub and create your repository.
 2. Edit `content/portfolio.json` (your editor autocompletes it from the schema) and, if you like, the diagrams in
    `content/diagrams/`. `pnpm dev` shows the result, `pnpm validate` checks it.
-3. Deploy: [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url={{TEMPLATE_REPO}})
-   [![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository={{TEMPLATE_REPO}}),
+3. Deploy: [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/lakshyajain-0291/casefolio)
+   [![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/lakshyajain-0291/casefolio),
    or GitHub Pages: Settings → Pages → Source: **GitHub Actions** (the `pages` workflow sets the base path from the
    repository name).
 
@@ -52,7 +52,7 @@ pnpm build           # static site in dist/
 
 Each case study (`tier` `system` or `supporting`) opens at `?project=<slug>` with four sections: the problem,
 how it works, the system and the evidence. A `system` project also has a diagram: an
-[archwalk]({{ARCHWALK_REPO}}) spec in `content/diagrams/`.
+[archwalk](https://github.com/lakshyajain-0291/archwalk) spec in `content/diagrams/`.
 
 - On the home page each diagram plays its main flow on a loop; it holds while hovered or focused, pauses off
   screen and never autoplays when reduced motion is requested.

@@ -83,7 +83,7 @@ A new edition is a folder in `editions/` with a default-exported `App` and an en
 ## Architecture diagrams
 
 A case study with `"tier": "system"` names a diagram: `"diagram": "url-shortener"`. The diagram is a TypeScript
-file in `content/diagrams/` exporting an [archwalk]({{ARCHWALK_REPO}}) `ArchitectureSpec`
+file in `content/diagrams/` exporting an [archwalk](https://github.com/lakshyajain-0291/archwalk) `ArchitectureSpec`
 with that `id`; every exported spec in the folder is picked up. Start from
 `content/example/diagrams/url-shortener.ts`.
 
