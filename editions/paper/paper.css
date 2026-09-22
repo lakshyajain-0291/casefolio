@@ -296,6 +296,8 @@ html.paper { scrollbar-color: var(--p-rule-strong) transparent; }
 
 /* loading and error */
 .p-loading { color: var(--p-ink-3); font-style: italic; margin-top: 2rem; }
+.p-page-loading { visibility: hidden; animation: p-reveal 0s linear 0.8s forwards; }
+@keyframes p-reveal { to { visibility: visible; } }
 .p-skeleton { display: block; height: 0.9rem; background: var(--p-fill); margin: 0.6rem 0; }
 
 @media print {

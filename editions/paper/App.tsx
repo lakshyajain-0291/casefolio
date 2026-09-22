@@ -310,7 +310,9 @@ function Paper() {
       <a className="p-skip" href="#main">
         Skip to content
       </a>
-      <div className="p-page">
+      {/* Invisible for up to 0.8 s while the content loads, so a fast load never paints the skeleton
+          and then shifts the page (CLS); slow loads still see the skeleton after that. */}
+      <div className={state.status === 'loading' ? 'p-page p-page-loading' : 'p-page'}>
         <div className="p-layout" data-page={project ? 'case' : 'home'}>
           <div className="p-topbar">
             <span className="p-runhead" aria-live="off">
